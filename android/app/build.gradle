@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.odinrecipes.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.odinrecipes.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Bundle the website (repo root) into the app's assets.
+tasks.register('copySite', Copy) {
+    from("${rootDir}/..") {
+        include 'index.html', 'recipes/**', 'images/**'
+    }
+    into "${projectDir}/src/main/assets/site"
+}
+preBuild.dependsOn 'copySite'
