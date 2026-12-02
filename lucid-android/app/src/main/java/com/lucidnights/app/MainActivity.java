@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> chooser;
     private String pendingTab;
     private boolean loaded;
+    private String pendingBackup;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -118,6 +119,44 @@ public class MainActivity extends Activity {
                 if (r != null && !r.isEmpty()) {
                     webView.evaluateJavascript("window.onDictation&&onDictation(" + JSONObject.quote(r.get(0)) + ")", null);
                 }
+            }
+        } else if (req == 44) {
+            final String json = pendingBackup;
+            pendingBackup = null;
+            if (res == RESULT_OK && data != null && data.getData() != null && json != null) {
+                final Uri uri = data.getData();
+                new Thread(() -> {
+                    boolean ok = false;
+                    try (java.io.OutputStream os = getContentResolver().openOutputStream(uri, "wt")) {
+                        os.write(json.getBytes("UTF-8"));
+                        ok = true;
+                    } catch (Exception ignored) { }
+                    final boolean result = ok;
+                    runOnUiThread(() -> webView.evaluateJavascript("window.onBackupSaved&&onBackupSaved(" + result + ")", null));
+                }).start();
+            }
+        } else if (req == 45) {
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                final Uri uri = data.getData();
+                new Thread(() -> {
+                    String text = null;
+                    try (java.io.InputStream is = getContentResolver().openInputStream(uri)) {
+                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        long total = 0;
+                        while ((n = is.read(buf)) > 0) {
+                            total += n;
+                            if (total > 20000000L) throw new Exception("too big");
+                            bo.write(buf, 0, n);
+                        }
+                        text = bo.toString("UTF-8");
+                    } catch (Exception ignored) { }
+                    final String t = text;
+                    runOnUiThread(() -> webView.evaluateJavascript(t == null
+                        ? "window.onBackupError&&onBackupError()"
+                        : "window.onBackupRead&&onBackupRead(" + JSONObject.quote(t) + ")", null));
+                }).start();
             }
         }
     }
@@ -211,6 +250,37 @@ public class MainActivity extends Activity {
                         .putExtra(Intent.EXTRA_TEXT, text);
                     startActivity(Intent.createChooser(i, "Save backup"));
                 } catch (Exception ignored) { }
+            });
+        }
+
+        /** Opens the system "save as" picker; Google Drive appears as a location. */
+        @JavascriptInterface
+        public void saveBackup(String json) {
+            runOnUiThread(() -> {
+                try {
+                    pendingBackup = json;
+                    String name = "lucid-nights-backup-"
+                        + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".json";
+                    startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+                        .putExtra(Intent.EXTRA_TITLE, name), 44);
+                } catch (Exception e) {
+                    webView.evaluateJavascript("window.onBackupSaved&&onBackupSaved(false)", null);
+                }
+            });
+        }
+
+        /** Opens the system file picker to choose a backup (Drive, Downloads, ...). */
+        @JavascriptInterface
+        public void pickBackup() {
+            runOnUiThread(() -> {
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"}), 45);
+                } catch (Exception e) {
+                    webView.evaluateJavascript("window.onBackupError&&onBackupError()", null);
+                }
             });
         }
 
