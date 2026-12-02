@@ -68,8 +68,8 @@ nav button.fab .ic{font-size:30px;color:#04221e}
 button.chip.on{background:var(--ac2);color:#04221e;font-weight:700}
 .entry{cursor:pointer}.entry.lucid{border-left:3px solid var(--ac2);background:linear-gradient(90deg,rgba(94,224,208,.12),var(--card) 45%)}
 .entry h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}.entry h3 .ic{color:var(--ac2)}
-.entry p{margin:6px 0;color:#d3d6ff;font-size:15px;white-space:pre-wrap}
-.stars{display:inline-flex;gap:2px;float:right;color:var(--warn);font-size:14px}.stars .ic{fill:currentColor}.stars .off{color:#3a4080}
+.entry p{margin:6px 0;color:#5a4d3a;font-size:15px;white-space:pre-wrap}
+.stars{display:inline-flex;gap:2px;float:right;color:var(--warn);font-size:14px}.stars .ic{fill:currentColor}.stars .off{color:#d8c9a8}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative;overflow:hidden}
 .stat b{display:block;font-size:32px;font-weight:800;letter-spacing:-1px;background:var(--g1);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -86,7 +86,7 @@ button.chip.on{background:var(--ac2);color:#04221e;font-weight:700}
 details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0}
 summary{font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:32px}summary::-webkit-details-marker{display:none}
 summary .ic{color:var(--ac)}summary::after{content:"+";margin-left:auto;color:var(--mut);font-size:22px}details[open] summary::after{content:"−"}
-details p,details li{color:#d6d9fb;font-size:15px}details ol,details ul{padding-left:20px;margin:10px 0 0}
+details p,details li{color:#5a4d3a;font-size:15px}details ol,details ul{padding-left:20px;margin:10px 0 0}
 .rc{text-align:center;padding:20px 16px}
 .eyebtn{width:128px;height:128px;border-radius:50%;margin:10px auto;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle at 30% 30%,#b3a8ff,#6a5df0 55%,#3a30a8);box-shadow:0 0 0 10px rgba(139,124,255,.15),0 0 50px rgba(139,124,255,.5);animation:pulse 3s ease-in-out infinite;padding:0;color:#fff}
 .eyebtn.done{background:radial-gradient(circle at 30% 30%,#a8fff0,#2fbfae 60%,#177a70);box-shadow:0 0 0 10px rgba(94,224,208,.15),0 0 50px rgba(94,224,208,.5);color:#04221e}
@@ -233,6 +233,66 @@ main.anim .badge:not(.lock) .bi::after{content:"";position:absolute;inset:0;back
 @media (max-height:640px){textarea#c_text{min-height:30vh!important}}
 .full,.sheet{max-width:620px;margin-left:auto;margin-right:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.navpill{opacity:1}.fx{display:none}}
+/* ===== v4: techniques, XP sheet, reality check, tab + onboarding motion ===== */
+.tech{display:flex;gap:14px;align-items:center;padding:14px;margin:10px 0;cursor:pointer}
+.tic{width:48px;height:48px;border-radius:15px;background:#f1ddcf;color:#c8643b;display:grid;place-items:center;font-size:24px;flex:none;box-shadow:inset 0 0 0 1px rgba(200,100,59,.2)}
+.ttag{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#4a6339;background:#e3ead7;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.tech .tx{flex:1;min-width:0;line-height:1.35}.tech b{font-size:18px}.tech .muted{margin-top:2px}.tech>.ic:last-child{color:#a5957b;font-size:20px}
+.thead{display:flex;gap:14px;align-items:center;margin:2px 0 8px}.thead h3{margin:0!important;font-size:24px!important}
+.steps{list-style:none;counter-reset:s;padding:0;margin:8px 0 18px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:9px 0;color:var(--ink);font-size:17px;animation:rise .45s backwards;animation-delay:calc(var(--r,0)*70ms + 150ms)}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:#c8643b;color:#fff8ea;display:grid;place-items:center;font-size:15px;font-weight:700;margin-top:-1px;box-shadow:0 2px 0 #8a3f22}
+.xrow{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);animation:rise .45s backwards;animation-delay:calc(var(--r,0)*55ms + 120ms)}
+.xrow:last-of-type{border:0}.xrow .tx{flex:1;min-width:0;line-height:1.3}
+.xic{width:42px;height:42px;border-radius:13px;background:#f1ddcf;color:#c8643b;display:grid;place-items:center;font-size:21px;flex:none}
+.xpill{background:#c8643b;color:#fff8ea;border-radius:20px;padding:3px 12px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 2px 0 #8a3f22}
+.sheet h3{font-size:22px}
+/* reality check */
+.rcc{padding:18px 16px}.rchub{display:flex;align-items:center;gap:18px}
+.rcring{position:relative;width:104px;height:104px;min-height:0;border-radius:50%;padding:0;background:none;box-shadow:none;flex:none;color:#fff8ea}
+.rcring:active{transform:scale(.95);box-shadow:none}
+.rcring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.rcring>svg circle{fill:none;stroke-width:7;stroke-linecap:round}.rcring .trk{stroke:rgba(80,55,25,.14)}
+.rcring>svg .fg{stroke:#c8643b;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.rcring .core{position:absolute;inset:15px;border-radius:50%;display:grid;place-items:center;font-size:31px;background:radial-gradient(circle at 32% 30%,#e8946a,#c8643b 60%,#8a3f22);box-shadow:0 4px 0 #7a3519,0 8px 14px rgba(0,0,0,.25);animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.rcinfo{min-width:0}.rcnum{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-1px;color:var(--ink)}.rcnum span{font-size:19px;color:var(--ink2);font-weight:400;letter-spacing:0}
+.rcstep{text-align:center}.rcc .step{font-size:20px;font-weight:600;margin:12px 0 18px;min-height:60px;animation:rise .35s backwards}
+main.anim .rcring .fg{animation:ringgrow 1.1s .3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes ringgrow{from{stroke-dashoffset:276.46}}
+/* tab transition */
+@keyframes inR{from{opacity:0;transform:translateX(46px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-46px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+main.anim{animation:inR .55s cubic-bezier(.2,.9,.25,1)}main.anim.back{animation-name:inL}
+main.anim>*:not(#list),main.anim #list>*{animation-timing-function:cubic-bezier(.2,1.15,.3,1);animation-duration:.6s}
+main.leave{opacity:0;transform:translateX(-28px) scale(.985);transition:transform .16s ease-in,opacity .16s ease-in;pointer-events:none}
+main.leave.back{transform:translateX(28px) scale(.985)}
+/* onboarding */
+.onb{overflow:hidden}
+.obg i{position:absolute;border-radius:50%;pointer-events:none}
+.obg i:nth-child(1){width:300px;height:300px;left:-110px;top:-90px;background:radial-gradient(circle,rgba(200,100,59,.30),transparent 70%);animation:drift1 13s ease-in-out infinite alternate}
+.obg i:nth-child(2){width:260px;height:260px;right:-100px;top:38%;background:radial-gradient(circle,rgba(127,154,107,.34),transparent 70%);animation:drift2 16s ease-in-out infinite alternate}
+.obg i:nth-child(3){width:220px;height:220px;left:10%;bottom:-80px;background:radial-gradient(circle,rgba(217,144,47,.26),transparent 70%);animation:drift1 18s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(70px,90px) scale(1.25)}}@keyframes drift2{to{transform:translate(-80px,-70px) scale(1.2)}}
+.onb .scroll{position:relative;z-index:1}.onbfoot{position:relative;z-index:1;width:100%;max-width:420px;margin:0 auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.pane.in{animation:paneIn .6s cubic-bezier(.2,.9,.25,1) backwards}.pane.in.back{animation-name:paneInL}
+.pane.out{animation:paneOut .19s ease-in forwards}.pane.out.back{animation-name:paneOutR}
+@keyframes paneIn{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+@keyframes paneInL{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
+@keyframes paneOut{to{opacity:0;transform:translateX(-60px)}}@keyframes paneOutR{to{opacity:0;transform:translateX(60px)}}
+.pane .ob{animation:rise .65s cubic-bezier(.2,1.15,.3,1) backwards;animation-delay:calc(var(--i,0)*95ms + 140ms)}
+.pane .hi{animation:hipop .9s cubic-bezier(.2,1.6,.4,1) backwards,float 4s 1.2s ease-in-out infinite;position:relative}
+.pane .hi::before,.pane .hi::after{content:"";position:absolute;inset:0;border-radius:28px;border:2px solid rgba(200,100,59,.55);animation:ripple 2.8s 1s ease-out infinite;opacity:0}
+.pane .hi::after{animation-delay:1.9s}
+@keyframes hipop{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes ripple{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.pdots i{transition:width .4s cubic-bezier(.3,1.4,.5,1),background .3s}
+.pane .pil{transition:none}
+@media (prefers-reduced-motion:reduce){.pane.out{animation:none;opacity:0}}
+.rcc .row>button{flex:1;white-space:nowrap;padding:0 10px}
+.rcring .core .ic{width:1em;height:1em;position:static;transform:none}
+.entry.lucid{background:var(--grain),linear-gradient(90deg,#dfe9d2,#f4ebd9 55%);border-left:4px solid #7f9a6b}
 </style>
 </head>
 <body>
@@ -341,10 +401,10 @@ function checkBadges(){const s=stats();const fresh=BADGES.filter(b=>got(b,s)&&!S
   fresh.forEach(b=>{S.seen.push(b.n);celebrate(b.i,'Badge unlocked',b.n);});if(fresh.length)save();}
 let lastLvl=null;
 function checkLevel(){const s=stats();if(lastLvl!==null&&s.lvl>lastLvl)celebrate('rocket','Level '+s.lvl,'You are now a '+lvlName(s.lvl)+'.');lastLvl=s.lvl;}
-function gain(fn,msg,icon){const b=stats(),tk=today(),qb=new Set(questsFor(tk).filter(q=>questDone(q,tk)));fn();save();const a=stats();
+function gain(fn,msg,icon,quiet){const b=stats(),tk=today(),qb=new Set(questsFor(tk).filter(q=>questDone(q,tk)));fn();save();const a=stats();
   questsFor(tk).forEach(q=>{if(questDone(q,tk)&&!qb.has(q))FRESH.add('q:'+q);});if(a.xp>b.xp)floatXP('+'+(a.xp-b.xp)+' XP');
   const m=typeof msg==='function'?msg():msg;
-  toast((m||'Done')+(a.xp>b.xp?'  +'+(a.xp-b.xp)+' XP':''),icon||'sparkles');checkLevel();checkBadges();return{b,a};}
+  if(!quiet)toast((m||'Done')+(a.xp>b.xp?'  +'+(a.xp-b.xp)+' XP':''),icon||'sparkles');checkLevel();checkBadges();return{b,a};}
 
 /* ---------- header / nav ---------- */
 function header(){const s=stats();
@@ -370,7 +430,14 @@ function render(anim,dir){_st=null;header();updateNav();
   const v=$('#view');v.innerHTML=({tonight,journal,train,progress,settings})[tab]();
   v.className=anim?('anim '+(dir||'')):'';FRESH.clear();
   if(anim){stagger(v);animateNumbers(v);}}
-function go(t,keep){if(t===tab&&!ov&&!keep){window.scrollTo({top:0,behavior:'smooth'});return;}if(ov)closeOv(true);if(t==='journal')shown=50;const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';render(true,dir);window.scrollTo(0,0);}
+let goT=0;
+function go(t,keep){if(t===tab&&!ov&&!keep){window.scrollTo({top:0,behavior:'smooth'});return;}
+  const hadOv=!!ov;if(ov)closeOv(true);if(t==='journal')shown=50;
+  const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';updateNav();
+  const v=$('#view'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;clearTimeout(goT);
+  if(hadOv||reduce||!v.firstChild){render(true,dir);window.scrollTo(0,0);return;}
+  v.className='leave'+(dir==='back'?' back':'');
+  goT=setTimeout(()=>{render(true,dir);window.scrollTo(0,0);},150);}
 function routeTo(t){if(t==='capture'){go('tonight');openCap();}else if(['tonight','journal','train','progress','settings'].includes(t))go(t);}
 const H2=(i,t)=>`<h2>${ic(i)}${t}</h2>`;
 function topSigns(n=5){const c={};real().forEach(e=>(e.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n);}
@@ -489,7 +556,9 @@ function saveEntry(){const e=ov.e,text=(e.text||'').trim();if(!text){toast('Writ
   else toast('Saved','check');
   checkLevel();checkBadges();}
 
-function openSheet(name){ov={type:'sheet',name};renderSheet();}
+function openSheet(name,idx){ov={type:'sheet',name,idx};
+  if(name==='tech'&&!S.read[today()]){gain(()=>{S.read[today()]=true;},'Technique read','brain',true);}
+  renderSheet();}
 function sheetShell(inner){return `<div class="scrim" onclick="if(event.target===this)closeOv()"><div class="sheet"><div class="grab"></div>${inner}</div></div>`;}
 function renderSheet(){const k=today(),p=S.prep[k]||{};let h='';
   if(ov.name==='intent'){const signs=topSigns();
@@ -508,6 +577,10 @@ function renderSheet(){const k=today(),p=S.prep[k]||{};let h='';
   else if(ov.name==='mild'){const sg=topSigns(1)[0];
     h=`<h3>${ic('brain')}MILD in bed</h3><ol class="muted" style="padding-left:20px;line-height:1.7"><li>Lie comfortably and relax.</li><li>Recall a recent dream${sg?` (watch for "${esc(sg[0])}")`:''}.</li><li>Repeat: "Next time I'm dreaming, I'll realize I'm dreaming."</li><li>Picture re-entering that dream and becoming lucid.</li><li>Keep repeating until you fall asleep.</li></ol>
     <button class="block" onclick="closeOv();setPrepRead()">Got it</button>`;}
+  else if(ov.name==='xp'){const rows=[['pen-line','Log a dream','10 XP','plus up to 15 for detail'],['moon','Lucid dream','+50 XP','a big bonus'],['shield-check','"No recall" day','3 XP','keeps your streak alive'],['eye','Reality check','1 XP','up to 20 a day'],['target','Set an intention','5 XP','once a day'],['list-checks','Daily quest','10 XP','+20 more for all three']];
+    h=`<h3>${ic('sparkles')}How to earn XP</h3><p class="muted" style="margin:4px 0 8px">XP raises your level. Showing up daily adds up fast.</p>${rows.map((r,i)=>`<div class="xrow" style="--r:${i}"><span class="xic">${ic(r[0])}</span><span class="tx"><b>${r[1]}</b><div class="muted sm">${r[3]}</div></span><span class="xpill">${r[2]}</span></div>`).join('')}<button class="block" style="margin-top:14px" onclick="closeOv()">Got it</button>`;}
+  else if(ov.name==='tech'){const t=TECH[ov.idx];
+    h=`<div class="thead"><div class="tic">${ic(t.i)}</div><div><h3>${t.n}</h3><div class="muted sm">${t.sub}</div></div></div><p class="muted" style="margin:4px 0 0">${t.blurb}</p><ol class="steps">${t.steps.map((x,i)=>`<li style="--r:${i}"><span>${x}</span></li>`).join('')}</ol><button class="block" onclick="closeOv()">Got it</button>`;}
   showOv(sheetShell(h));}
 function setPrepRead(){S.read[today()]=true;save();toast('Technique read','brain');render();checkBadges();}
 function setIntent(){const k=today(),sg=$('#sign').value,t=sg?`When I notice "${sg}", I'll realize I'm dreaming.`:`When something odd happens, I'll realize I'm dreaming.`;
@@ -524,35 +597,39 @@ function cancelWbtb(){bridge('cancelWbtb');S.settings.wbtbAt=0;save();toast('Ala
 /* ---------- Train ---------- */
 const CHECK_STEPS=['Look at your hands. Do they look normal? Count your fingers.','Pinch your nose shut and try to breathe in. Can you?','Look away from any text, then read it again. Did it change?','Check the time, look away, check again. Is it consistent?','Ask honestly: "Am I dreaming right now?" Notice your surroundings.'];
 const TECH=[
- ['brain','MILD (Mnemonic Induction)','<ol><li>As you fall asleep (or after waking in the night), recall a recent dream.</li><li>Pick a dream sign from it.</li><li>Repeat: "Next time I\'m dreaming, I\'ll realize I\'m dreaming."</li><li>Imagine re-entering that dream, spotting the sign, and becoming lucid.</li><li>Repeat until you fall asleep.</li></ol>'],
- ['alarm-clock','WBTB (Wake Back To Bed)','<p>Sleep about 5-6 hours, wake up, stay up 10-20 minutes (read, journal), then do MILD while going back to sleep. The most effective single boost. Set the alarm from the Tonight tab.</p>'],
- ['wand-sparkles','WILD (Wake-Initiated)','<p>After WBTB, lie still and relax your body while keeping the mind alert. You may feel buzzing, hear sounds or see images. Stay calm and let the dream form around you. Advanced: expect many tries.</p>'],
- ['eye','Reality checks','<p>Do 8-15 a day, each time truly asking whether you are dreaming. Use the eye button or let reminders prompt you.</p>'],
- ['pen-line','Dream recall','<ul><li>Keep your journal beside the bed.</li><li>Stay still on waking and replay the dream.</li><li>Write everything, even fragments.</li><li>Give each dream a title.</li></ul>'],
- ['shield-check','Staying lucid','<ul><li>Rub your hands together.</li><li>Spin your dream body.</li><li>Calmly say "clarity now".</li><li>Touch objects to stay grounded.</li><li>Give yourself a simple goal: fly, meet someone, change the scene.</li></ul>']
+ {i:'pen-line',n:'Dream recall',sub:'The foundation',tag:'Start here',blurb:'You can only become lucid in dreams you can remember.',steps:['Keep your journal and pen beside the bed.','On waking, stay still and replay the dream.','Write everything, even fragments.','Give each dream a title.']},
+ {i:'eye',n:'Reality checks',sub:'A daytime habit',tag:'Daily',blurb:'Question reality all day so you do it inside dreams.',steps:['Do 8 to 15 checks a day, each time truly asking "Am I dreaming?"','Look at your hands and count the fingers.','Pinch your nose and try to breathe in.','Read text, look away, read it again. Did it change?']},
+ {i:'brain',n:'MILD',sub:'Mnemonic Induction',tag:'Beginner',blurb:'Plant the intention to notice you are dreaming as you fall asleep.',steps:['Recall a recent dream as you fall asleep.','Pick a dream sign from it.','Repeat: "Next time I\'m dreaming, I\'ll realize I\'m dreaming."','Imagine re-entering the dream and becoming lucid.','Keep repeating until you fall asleep.']},
+ {i:'alarm-clock',n:'WBTB',sub:'Wake Back To Bed',tag:'Best boost',blurb:'The most effective single boost: wake after 5-6 hours, then go back to sleep.',steps:['Sleep about 5 to 6 hours.','Wake up and stay awake for 10 to 20 minutes.','Write any dream you remember, or read about lucid dreaming.','Go back to sleep using MILD.']},
+ {i:'shield-check',n:'Staying lucid',sub:'Keep the dream going',tag:'Once lucid',blurb:'Excitement can wake you. Stay calm and anchor yourself.',steps:['Rub your hands together.','Spin your dream body.','Calmly say "clarity now".','Touch objects to stay grounded.','Give yourself a simple goal: fly, meet someone, change the scene.']},
+ {i:'wand-sparkles',n:'WILD',sub:'Wake-Initiated',tag:'Advanced',blurb:'Enter a dream directly from waking. Expect many tries.',steps:['After WBTB, lie still and relax your body.','Keep your mind alert and watch for buzzing, sounds or images.','Stay calm and let the dream form around you.','Once inside, use your stabilising tricks.']}
 ];
 let rc=-1;
-function rcHtml(){const k=today(),c=S.checks[k]||0,g=S.settings.goal,last=rc===CHECK_STEPS.length-1;
-  return `<div class="muted">Today's reality checks</div><div style="font-size:38px;font-weight:800;letter-spacing:-1px">${c}<span class="muted" style="font-size:20px"> / ${g}</span></div>
-   <div class="pbar"><i style="width:${Math.min(100,c/g*100)}%"></i></div>
-   <button class="eyebtn ${last?'done':''}" onclick="rcNext()" aria-label="Deep reality check">${ic(last?'check':'eye')}</button>
-   <div class="dots">${CHECK_STEPS.map((_,i)=>`<i class="${i<=rc?'on':''}"></i>`).join('')}</div>
-   <div class="step">${rc<0?'Tap the eye for a guided deep check (+2).':esc(CHECK_STEPS[rc])}</div>
-   <div class="muted">${rc<0?'':last?'Tap to complete':'Tap for the next step'}</div>
-   ${rc<0?`<button class="sec block" style="margin-top:12px" onclick="quickCheck();swapBox()">${ic('check')}Quick check (+1)</button>`:''}`;}
-function train(){return `<div class="card rc" id="rcBox">${rcHtml()}</div>
-  ${H2('library','Techniques')}${TECH.map(([i,t,h])=>`<details ontoggle="if(this.open&&!S.read[today()]){S.read[today()]=true;save();header()}"><summary>${ic(i)}${t}</summary>${h}</details>`).join('')}`;}
-function rcNext(){if(rc<0)rc=0;else if(rc===CHECK_STEPS.length-1){const k=today();rc=-1;gain(()=>{S.checks[k]=(S.checks[k]||0)+2;},'Deep check complete','eye');vibe();
+function rcHtml(){const k=today(),c=S.checks[k]||0,g=S.settings.goal,n=CHECK_STEPS.length;
+  if(rc>=0){const last=rc===n-1;
+    return `<div class="rcstep"><div class="muted sm">Guided check · step ${rc+1} of ${n}</div><div class="dots">${CHECK_STEPS.map((_,i)=>`<i class="${i<=rc?'on':''}"></i>`).join('')}</div>
+     <div class="step">${esc(CHECK_STEPS[rc])}</div>
+     <div class="row"><button class="sec" onclick="rcCancel()">Cancel</button><button class="${last?'ok':''}" onclick="rcNext()">${last?ic('check')+'Done (+2)':'Next'+ic('arrow-right')}</button></div></div>`;}
+  const C=276.46,f=Math.min(1,c/g);
+  return `<div class="rchub"><button class="rcring" onclick="rcNext()" aria-label="Start a guided reality check"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" style="stroke-dashoffset:${(C*(1-f)).toFixed(1)}"/></svg><span class="core">${ic('eye')}</span></button>
+    <div class="rcinfo"><div class="muted sm">Today's checks</div><div class="rcnum">${c}<span> / ${g}</span></div><div class="muted sm">${c>=g?'Goal reached!':'Tap the eye for a guided check'}</div></div></div>
+   <div class="row" style="margin-top:16px"><button class="sec" onclick="quickCheck();swapBox()">${ic('check')}Quick check +1</button><button class="sec" onclick="rcNext()">${ic('eye')}Guided +2</button></div>`;}
+function train(){return `<div class="card rcc" id="rcBox">${rcHtml()}</div>
+  ${H2('library','Techniques')}${TECH.map((t,i)=>`<div class="card tech" onclick="openSheet('tech',${i})"><div class="tic">${ic(t.i)}</div><div class="tx"><b>${t.n}</b><span class="ttag">${t.tag}</span><div class="muted sm">${t.blurb}</div></div>${ic('chevron-right')}</div>`).join('')}`;}
+function rcNext(){const n=CHECK_STEPS.length;if(rc<0)rc=0;else if(rc===n-1){const k=today();rc=-1;gain(()=>{S.checks[k]=(S.checks[k]||0)+2;},'Deep check complete','eye');vibe();
     if(S.checks[k]>=S.settings.goal&&S.checks[k]-2<S.settings.goal)setTimeout(()=>celebrate('target','Daily goal reached','You hit '+S.settings.goal+' reality checks today.'),600);}else rc++;
   swapBox();}
-function swapBox(){$('#view').classList.remove('anim');$('#rcBox').innerHTML=rcHtml();header();}
+function rcCancel(){rc=-1;swapBox();}
+function swapBox(){$('#view').classList.remove('anim');const old=document.querySelector('#rcBox .rcring .fg'),from=old?old.style.strokeDashoffset:null;
+  $('#rcBox').innerHTML=rcHtml();header();
+  const nf=document.querySelector('#rcBox .rcring .fg');if(nf&&from){const to=nf.style.strokeDashoffset;nf.style.strokeDashoffset=from;void nf.getBoundingClientRect();requestAnimationFrame(()=>{nf.style.strokeDashoffset=to;});}}
 
 /* ---------- Progress ---------- */
 function progress(){const s=stats(),t=today(),r=real();
   let cells='';for(let i=55;i>=0;i--){const k=addDays(t,-i),es=r.filter(e=>e.date===k);cells+=`<i class="${es.some(e=>e.lucid)?'l':es.length?'d':s.sk.set.has(k)?'n':s.sk.frozen.has(k)?'f':''}" title="${k}"></i>`;}
   const rate=s.n?Math.round(s.lucid/s.n*100):0,toNext=s.next-s.xp;
   return `<div class="card"><b>Level ${s.lvl}: ${lvlName(s.lvl)}</b><div class="muted">${toNext} XP to level ${s.lvl+1}</div><div class="pbar"><i style="width:${Math.min(100,(s.xp-s.base)/(s.next-s.base)*100)}%"></i></div>
-   <details style="margin:12px 0 0;background:none;border:0;padding:0"><summary class="muted"><span style="color:var(--ac2)">How to earn XP</span></summary><ul><li>Log a dream: 10 XP, plus up to 15 for detail</li><li>Lucid dream: +50 XP</li><li>"No recall": 3 XP</li><li>Reality check: 1 XP (20 a day)</li><li>Set an intention: 5 XP</li><li>Each daily quest: 10 XP, +20 for all three</li></ul></details></div>
+   <button class="link" style="padding:0;margin-top:8px;min-height:40px;justify-content:flex-start" onclick="openSheet('xp')">How to earn XP ${ic('chevron-right')}</button></div>
   <div class="stats">
    <div class="stat">${ic('flame')}<b data-n="${s.sk.cur}">${s.sk.cur}</b><span>current streak</span></div><div class="stat">${ic('crown')}<b data-n="${s.sk.best}">${s.sk.best}</b><span>best streak</span></div>
    <div class="stat">${ic('book-open')}<b data-n="${s.n}">${s.n}</b><span>dreams logged</span></div><div class="stat">${ic('moon')}<b data-n="${s.lucid}">${s.lucid}</b><span>lucid dreams</span></div>
@@ -591,24 +668,31 @@ function importFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=ne
     catch(e){toast("That file isn't a Lucid Nights backup",'x');}};r.readAsText(f);inp.value='';}
 
 /* ---------- Onboarding ---------- */
-let onb=0;
-function startOnboarding(){onb=0;ov={type:'onb'};renderOnb();}
-function renderOnb(){let h='';
-  if(onb===0)h=`<div class="hi">${ic('moon')}</div><h1>Welcome to Lucid Nights</h1><p class="muted">Lucid dreaming is learnable. Three habits do most of the work:</p>
-   <div class="pil">${ic('pen-line')}<div><b>Recall</b><span class="muted">Write your dreams down every morning.</span></div></div>
-   <div class="pil">${ic('eye')}<div><b>Awareness</b><span class="muted">Question reality during the day, so you do it in dreams.</span></div></div>
-   <div class="pil">${ic('target')}<div><b>Intention</b><span class="muted">Tell your mind each night what you're going to notice.</span></div></div>`;
-  else if(onb===1){const s=S.settings;h=`<div class="hi">${ic('bell')}</div><h1>Your daily plan</h1><p class="muted">Gentle reminders train awareness. You can change this anytime in Settings.</p>
-   <div class="card" style="text-align:left"><div class="switch ${s.rem?'on':''}" onclick="S.settings.rem=!S.settings.rem;if(S.settings.rem)bridge('requestNotifications');save();renderOnb()"><span>Reality-check reminders</span><span class="sw"></span></div>
+let onb=0,onbBusy=0;
+function startOnboarding(){onb=0;ov={type:'onb'};
+  showOv(`<div class="full onb"><div class="obg"><i></i><i></i><i></i></div><div class="scroll"><div id="onbPane"></div></div><div class="onbfoot"><div class="pdots" id="pdots"></div><button class="block" id="onbBtn" onclick="onbNext()">Continue</button><button class="link block" id="onbSkip" onclick="onbDone()">Skip</button></div></div>`);
+  onbShow(0,'fwd',true);}
+function onbHtml(n){const s=S.settings;
+  if(n===0)return `<div class="hi ob">${ic('moon')}</div><h1 class="ob">Welcome to Lucid Nights</h1><p class="muted ob">Lucid dreaming is learnable. Three habits do most of the work:</p>
+   <div class="pil ob">${ic('pen-line')}<div><b>Recall</b><span class="muted">Write your dreams down every morning.</span></div></div>
+   <div class="pil ob">${ic('eye')}<div><b>Awareness</b><span class="muted">Question reality during the day, so you do it in dreams.</span></div></div>
+   <div class="pil ob">${ic('target')}<div><b>Intention</b><span class="muted">Tell your mind each night what you're going to notice.</span></div></div>`;
+  if(n===1)return `<div class="hi ob">${ic('bell')}</div><h1 class="ob">Your daily plan</h1><p class="muted ob">Gentle reminders train awareness. You can change this anytime in Settings.</p>
+   <div class="card ob" style="text-align:left"><div class="switch ${s.rem?'on':''}" onclick="toggleOnbRem(this)"><span>Reality-check reminders</span><span class="sw"></span></div>
    <div class="row"><div><label>From</label><select id="o_s">${Array.from({length:23},(_,h)=>`<option value="${h}" ${h===s.start?'selected':''}>${hourLabel(h)}</option>`).join('')}</select></div>
    <div><label>Until</label><select id="o_e">${Array.from({length:24},(_,i)=>i+1).map(h=>`<option value="${h}" ${h===s.end?'selected':''}>${hourLabel(h)}</option>`).join('')}</select></div></div></div>
-   ${hasBridge()?'':'<p class="muted sm">Reminders only work in the Android app.</p>'}`;}
-  else h=`<div class="hi">${ic('target')}</div><h1>Set your first intention</h1><p class="muted">Before bed, say: "Tonight I will realize I'm dreaming." Then log your dream in the morning, even a fragment.</p>
-   <div class="card" style="text-align:left"><b>Streaks are forgiving</b><p class="muted" style="margin:4px 0 0">Can't remember a dream? Tap "No recall" and your streak is kept. Every 7 days you also earn a streak freeze.</p></div>`;
-  showOv(`<div class="full onb"><div class="scroll">${h}</div><div style="width:100%"><div class="pdots">${[0,1,2].map(i=>`<i class="${i===onb?'on':''}"></i>`).join('')}</div>
-   <button class="block" onclick="onbNext()">${onb===2?'Start':'Continue'}</button>${onb<2?`<button class="link block" onclick="onbDone()">Skip</button>`:''}</div></div>`);}
-function onbNext(){if(onb===1){const a=$('#o_s'),b=$('#o_e');if(a&&b){S.settings.start=+a.value;S.settings.end=Math.max(+b.value,+a.value+1);}save();bridge('setReminders',S.settings.rem,S.settings.per,S.settings.start,S.settings.end,true);}
-  if(onb<2){onb++;renderOnb();}else onbDone();}
+   ${hasBridge()?'':'<p class="muted sm ob">Reminders only work in the Android app.</p>'}`;
+  return `<div class="hi ob">${ic('target')}</div><h1 class="ob">Set your first intention</h1><p class="muted ob">Before bed, say: "Tonight I will realize I'm dreaming." Then log your dream in the morning, even a fragment.</p>
+   <div class="card ob" style="text-align:left"><b>Streaks are forgiving</b><p class="muted" style="margin:4px 0 0">Can't remember a dream? Tap "No recall" and your streak is kept. Every 7 days you also earn a streak freeze.</p></div>`;}
+function onbShow(n,dir,first){const pane=$('#onbPane');if(!pane)return;
+  const put=()=>{pane.className='pane in '+(dir==='back'?'back':'');pane.innerHTML=onbHtml(n);pane.querySelectorAll('.ob').forEach((e,i)=>e.style.setProperty('--i',i));
+    $('#pdots').innerHTML=[0,1,2].map(i=>`<i class="${i===n?'on':''}"></i>`).join('');$('#onbBtn').textContent=n===2?'Start':'Continue';$('#onbSkip').style.visibility=n===2?'hidden':'visible';};
+  if(first){put();return;}
+  pane.className='pane out '+(dir==='back'?'back':'');setTimeout(()=>{if(ov&&ov.type==='onb')put();},190);}
+function toggleOnbRem(el){S.settings.rem=!S.settings.rem;el.classList.toggle('on',S.settings.rem);if(S.settings.rem)bridge('requestNotifications');save();}
+function onbNext(){if(onbBusy)return;onbBusy=1;setTimeout(()=>{onbBusy=0;},450);
+  if(onb===1){const a=$('#o_s'),b=$('#o_e');if(a&&b){S.settings.start=+a.value;S.settings.end=Math.max(+b.value,+a.value+1);}save();bridge('setReminders',S.settings.rem,S.settings.per,S.settings.start,S.settings.end,true);}
+  if(onb<2){onb++;onbShow(onb,'fwd');}else onbDone();}
 function onbDone(){S.onboarded=true;save();closeOv();if(!hasBridge()||bridge('notificationsEnabled'))toast('You\'re all set. Sweet dreams!','moon');}
 
 /* ---------- lifecycle ---------- */
