@@ -80,7 +80,7 @@ button.chip.on{background:var(--ac2);color:#04221e;font-weight:700}
 .badge.lock{color:var(--mut)}.badge.lock .bi{background:rgba(255,255,255,.07);color:#6a70ae;box-shadow:none}.badge small{display:block;font-weight:500;color:var(--mut)}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:5px}.heat i{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.07)}
 .heat i.n{background:rgba(155,140,255,.35)}.heat i.d{background:#8b7cff}.heat i.l{background:#5ee0d0}.heat i.f{background:#bfe9ff55}
-#toast{position:fixed;left:50%;bottom:112px;transform:translate(-50%,20px);background:rgba(18,21,58,.98);border:1px solid var(--ac);color:#fff;padding:11px 16px;border-radius:30px;font-weight:600;font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:92%;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast{position:fixed;left:50%;bottom:112px;transform:translate(-50%,20px);background:rgba(18,21,58,.98);border:1px solid var(--ac);color:#fff;padding:11px 16px;border-radius:30px;font-weight:600;font-size:15px;opacity:0;transition:.3s;pointer-events:none;z-index:45;max-width:92%;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #toast .ic{color:var(--ac2);font-size:19px}#toast.show{opacity:1;transform:translate(-50%,0)}#toast.act{pointer-events:auto}
 #toast button{min-height:36px;padding:0 12px;border-radius:20px;font-size:14px;background:var(--ac);box-shadow:none}
 details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:8px 0}
@@ -171,7 +171,7 @@ nav button.fab{background:#c8643b;box-shadow:0 4px 0 #8a3f22,0 10px 20px rgba(0,
 .full{background:var(--grain),#f4ebd9}.topbar h1{font-style:italic}
 textarea#c_text{background:repeating-linear-gradient(transparent 0 31px,rgba(120,90,50,.22) 31px 32px),#fbf5e7;line-height:32px;border:1px solid #e0d2b4;padding-top:2px;font-size:19px}
 .sheet{background:var(--grain),#f4ebd9;border-top:1px solid #e0d2b4}.grab{background:#cdbe9c}
-.starsel button{background:#e7dcc3;color:#b9a984;box-shadow:none}.starsel button.on{color:#d9902f}.starsel button.on .ic{animation:starpop .35s cubic-bezier(.3,1.8,.5,1)}
+.starsel button{background:#e7dcc3;color:#b9a984;box-shadow:none}.starsel button.on{color:#d9902f}.starsel button.pop .ic{animation:starpop .35s cubic-bezier(.3,1.8,.5,1)}
 .pill{background:#e7dcc3;color:var(--ink);box-shadow:0 3px 0 #cdbe9c}.pill.on{background:#c8643b;color:#fff8ea;box-shadow:0 3px 0 #8a3f22}
 .savebar{background:linear-gradient(transparent,#f4ebd9 30%)}
 .tip .ic{color:#c8643b}.morning{background:var(--grain),#f4ebd9;border-color:#e0b98a}.morning .ic{color:#d9902f}
@@ -207,20 +207,24 @@ summary::after{color:#7a6a54}summary .ic{color:#c8643b}
 @keyframes floatup{0%{opacity:0;transform:translateY(0) scale(.7)}15%{opacity:1;transform:translateY(-14px) scale(1.15)}100%{opacity:0;transform:translateY(-70px) scale(1)}}
 @keyframes float{50%{transform:translateY(-8px) rotate(-3deg)}}
 @keyframes shine{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(220%) skewX(-20deg)}}
-@keyframes pageopen{from{opacity:0;transform:translateY(46px) rotateX(8deg) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pageopen{from{opacity:0;transform:perspective(900px) translateY(46px) rotateX(8deg) scale(.97)}to{opacity:1;transform:none}}
 @keyframes sheetup{from{transform:translateY(70px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes fadein{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+html,body{overflow-x:clip}
+main{overflow-x:clip}
 main.anim{animation:inR .4s cubic-bezier(.2,.8,.2,1)}main.anim.back{animation-name:inL}
-main.anim>*:not(#list),main.anim #list>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
-main.anim .pbar i{transform-origin:left;animation:grow 1s .25s cubic-bezier(.2,.8,.2,1) both}
-main.anim .box.on .ic{animation:stamp .5s calc(.35s + var(--i,0)*60ms) cubic-bezier(.2,1.5,.4,1) both}
-.box.fresh{animation:inkpop .5s cubic-bezier(.3,1.6,.5,1)}.box.fresh .ic{animation:stamp .55s cubic-bezier(.2,1.5,.4,1) both}
-main.anim .week div{animation:dotpop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.35s + var(--d,0)*70ms)}
-main.anim .heat i{animation:fadein .45s both;animation-delay:calc(.25s + var(--c,0)*14ms)}
+main.anim>*:not(#list),main.anim #list>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*60ms)}
+main.anim .pbar i{transform-origin:left;animation:grow 1s .25s cubic-bezier(.2,.8,.2,1) backwards}
+.box.fresh{animation:inkpop .5s cubic-bezier(.3,1.6,.5,1)}.box.fresh .ic{animation:stamp .55s cubic-bezier(.2,1.5,.4,1) backwards}
+main.anim .week div{animation:dotpop .45s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(.35s + var(--d,0)*70ms)}
+main.anim .heat i{animation:fadein .45s backwards;animation-delay:calc(.25s + var(--c,0)*14ms)}
 main.anim .badge:not(.lock) .bi::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:shine 1.3s .8s ease-out both}
+.eyebtn:active{animation-play-state:paused;filter:brightness(.92)}
+#ov.out{pointer-events:none;opacity:0;transition:opacity .2s}
+.entry{content-visibility:auto;contain-intrinsic-size:auto 170px}
 .full{animation:pageopen .45s cubic-bezier(.2,.9,.25,1);transform-origin:50% 100%}
 .sheet{animation:sheetup .38s cubic-bezier(.2,.9,.25,1)}
-.rc .step{animation:rise .35s both}
+.rc .step{animation:rise .35s backwards}
 .entry,.q,.tap{transition:transform .15s,background .2s}.entry:active,.tap:active,.q:active{transform:scale(.985)}
 .chip,.tag{transition:transform .2s cubic-bezier(.3,1.6,.5,1),background .2s}button.chip:active{transform:scale(.9)}
 /* ===== RESPONSIVE ===== */
@@ -228,7 +232,7 @@ main.anim .badge:not(.lock) .bi::after{content:"";position:absolute;inset:0;back
 @media (min-width:480px){main{padding-left:24px;padding-right:24px}.badges{grid-template-columns:repeat(4,1fr)}}
 @media (max-height:640px){textarea#c_text{min-height:30vh!important}}
 .full,.sheet{max-width:620px;margin-left:auto;margin-right:auto}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.navpill{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.navpill{opacity:1}.fx{display:none}}
 </style>
 </head>
 <body>
@@ -261,11 +265,11 @@ const hourLabel=h=>h===24?'12 AM (end of day)':(h%12||12)+(h<12?' AM':' PM');
 const vibe=()=>{try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}};
 
 const DEF={rem:false,per:8,start:9,end:21,wbtb:5,goal:10,wbtbAt:0};
-let S;
-function load(){let r=null;try{r=JSON.parse(localStorage.getItem('ld_v1'))}catch(e){}
+let S,_st=null;
+function load(){_st=null;let r=null;try{r=JSON.parse(localStorage.getItem('ld_v1'))}catch(e){}
   S=Object.assign({entries:[],checks:{},prep:{},read:{},seen:[],settings:{},onboarded:false,lastBackup:0},r||{});
   S.settings=Object.assign({},DEF,S.settings);if(S.entries.length&&!S.onboarded)S.onboarded=true;}
-function save(){try{localStorage.setItem('ld_v1',JSON.stringify(S))}catch(e){}}
+function save(){_st=null;try{localStorage.setItem('ld_v1',JSON.stringify(S))}catch(e){}}
 load();
 
 /* ---------- derived stats ---------- */
@@ -274,15 +278,15 @@ const real=()=>S.entries.filter(e=>!e.noRecall);
 function streaks(){
   const set=new Set(S.entries.map(e=>e.date)),t=today(),out={cur:0,best:0,today:set.has(t),set,frozen:new Set(),freezes:0};
   if(!set.size)return out;
-  let run=0,fr=0,best=0,d=[...set].sort()[0];
+  let run=0,fr=0,best=0,d=[...set].sort()[0];const fz=[];
   while(d<t){
     if(set.has(d)){run++;best=Math.max(best,run);if(run%7===0&&fr<2)fr++;}
-    else if(run>0&&fr>0){fr--;out.frozen.add(d);}
-    else run=0;
+    else if(run>0&&fr>0){fr--;fz.push(d);}
+    else{run=0;fz.length=0;}
     d=addDays(d,1);
   }
   if(set.has(t)){run++;best=Math.max(best,run);if(run%7===0&&fr<2)fr++;}
-  out.cur=run;out.best=best;out.freezes=fr;return out;
+  fz.forEach(x=>out.frozen.add(x));out.cur=run;out.best=best;out.freezes=fr;return out;
 }
 const QDEF={log:{t:'Log a dream (or "no recall")',i:'pen-line',go:()=>openCap()},rc5:{t:'Do 5 reality checks',i:'eye',go:()=>go('train')},
   intent:{t:'Set tonight\'s intention',i:'target',go:()=>openSheet('intent')},tag:{t:'Tag a dream sign',i:'flag',go:()=>openCap()},read:{t:'Read one technique',i:'brain',go:()=>go('train')}};
@@ -294,7 +298,8 @@ function questDone(id,d){
   if(id==='tag')return S.entries.some(e=>e.date===d&&(e.tags||[]).length);
   if(id==='read')return!!S.read[d];
 }
-function stats(){
+function stats(){return _st||(_st=computeStats());}
+function computeStats(){
   const r=real(),n=r.length,lucid=r.filter(e=>e.lucid).length;
   const checksTotal=Object.values(S.checks).reduce((a,b)=>a+b,0);
   let xp=S.entries.reduce((a,e)=>a+(e.noRecall?3:10+Math.min(15,Math.floor(words(e.text)/20))+(e.lucid?50:0)),0);
@@ -317,12 +322,14 @@ const BADGES=[
 const got=(b,s)=>{const[a,t]=b.p(s);return a>=t;};
 
 /* ---------- feedback: toast queue + celebration ---------- */
-const TQ=[];let tBusy=false;
-function toast(m,i='sparkles',act){TQ.push({m,i,act});if(!tBusy)pump();}
-function pump(){const x=TQ.shift();const t=$('#toast');if(!x){tBusy=false;return;}tBusy=true;
+const TQ=[];let tBusy=false,tT=0;
+function toast(m,i='sparkles',act){if(!act&&TQ.length&&!TQ[TQ.length-1].act)TQ.pop();TQ.push({m,i,act});if(!tBusy)pump();}
+function pump(){const x=TQ.shift(),t=$('#toast');if(!x){tBusy=false;return;}tBusy=true;
   t.innerHTML=ic(x.i)+'<span>'+esc(x.m)+'</span>'+(x.act?`<button id="tact">${esc(x.act.label)}</button>`:'');
-  t.classList.toggle('act',!!x.act);t.classList.add('show');if(x.act)$('#tact').onclick=()=>{x.act.fn();t.classList.remove('show');setTimeout(pump,200)};
-  setTimeout(()=>{t.classList.remove('show');setTimeout(pump,350)},x.act?5000:2300);}
+  t.classList.toggle('act',!!x.act);t.classList.add('show');
+  let done=0;const hide=()=>{done=1;clearTimeout(tT);t.classList.remove('show','act');setTimeout(pump,320);};
+  if(x.act)$('#tact').onclick=()=>{if(done)return;done=1;x.act.fn();hide();};
+  clearTimeout(tT);tT=setTimeout(hide,x.act?5000:2300);}
 const CQ=[];
 function celebrate(icon,title,sub){CQ.push({icon,title,sub});if(!$('#cel').classList.contains('show'))nextCel();}
 function nextCel(){const x=CQ.shift(),c=$('#cel');if(!x){c.classList.remove('show');return;}
@@ -348,22 +355,22 @@ let tab='tonight';
 const ORDER=['tonight','journal','train','progress','settings'];
 function buildNav(){$('#nav').innerHTML='<i class="navpill" id="pill"></i>'+[['tonight','moon','Tonight'],['journal','book-open','Journal'],['capture','plus','Log'],['train','target','Train'],['progress','trending-up','Progress']]
     .map(([k,i,l])=>k==='capture'?`<button class="fab" onclick="openCap()" aria-label="Log a dream">${ic(i)}</button>`:`<button data-tab="${k}" onclick="go('${k}')">${ic(i)}${l}</button>`).join('');}
-function updateNav(){let act=null;document.querySelectorAll('#nav button[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)act=b;});
+function updateNav(){if(!$('#nav').offsetWidth){setTimeout(updateNav,120);return;}let act=null;document.querySelectorAll('#nav button[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)act=b;});
   const p=$('#pill');if(!p)return;if(!act){p.style.opacity=0;return;}p.style.opacity='';p.style.width=act.offsetWidth+'px';p.style.transform='translateX('+act.offsetLeft+'px)';
   if(!p.classList.contains('ready'))requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('ready')));}
 function stagger(v){let i=0;[...v.children].forEach(c=>{if(c.id==='list')[...c.children].forEach((x,j)=>x.style.setProperty('--i',Math.min(j,12)));else c.style.setProperty('--i',Math.min(i++,12));});
   v.querySelectorAll('.week div').forEach((d,j)=>d.style.setProperty('--d',j));v.querySelectorAll('.heat i').forEach((d,j)=>d.style.setProperty('--c',j));}
 function animateNumbers(root){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,suf=el.dataset.s||'',t0=performance.now();
-    const f=t=>{const k=Math.min(1,(t-t0)/850),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+suf;if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});}
+  root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,suf=el.dataset.s||'',t0=performance.now();el.textContent='0'+suf;
+    const f=t=>{if(!el.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/850)),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+suf;if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);});}
 const FRESH=new Set();
 let tap={x:195,y:600};document.addEventListener('pointerdown',e=>{tap={x:e.clientX,y:e.clientY};},true);
-function floatXP(txt){const d=document.createElement('div');d.className='fx';d.textContent=txt;d.style.left=Math.max(10,Math.min(innerWidth-90,tap.x-24))+'px';d.style.top=Math.max(60,tap.y-40)+'px';document.body.appendChild(d);d.addEventListener('animationend',()=>d.remove());}
-function render(anim,dir){header();updateNav();
+function floatXP(txt){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.createElement('div');setTimeout(()=>d.remove(),1400);d.className='fx';d.textContent=txt;d.style.left=Math.max(10,Math.min(innerWidth-90,tap.x-24))+'px';d.style.top=Math.max(60,tap.y-40)+'px';document.body.appendChild(d);d.addEventListener('animationend',()=>d.remove());}
+function render(anim,dir){_st=null;header();updateNav();
   const v=$('#view');v.innerHTML=({tonight,journal,train,progress,settings})[tab]();
   v.className=anim?('anim '+(dir||'')):'';FRESH.clear();
   if(anim){stagger(v);animateNumbers(v);}}
-function go(t,keep){if(ov)closeOv(true);const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';render(true,dir);window.scrollTo(0,0);}
+function go(t,keep){if(t===tab&&!ov&&!keep){window.scrollTo({top:0,behavior:'smooth'});return;}if(ov)closeOv(true);if(t==='journal')shown=50;const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';render(true,dir);window.scrollTo(0,0);}
 function routeTo(t){if(t==='capture'){go('tonight');openCap();}else if(['tonight','journal','train','progress','settings'].includes(t))go(t);}
 const H2=(i,t)=>`<h2>${ic(i)}${t}</h2>`;
 function topSigns(n=5){const c={};real().forEach(e=>(e.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n);}
@@ -388,7 +395,7 @@ function tonight(){
   const s=stats(),k=today(),p=S.prep[k]||{},h=new Date().getHours(),checks=S.checks[k]||0,goal=S.settings.goal;
   if(S.settings.wbtbAt&&S.settings.wbtbAt<Date.now()-3e5){S.settings.wbtbAt=0;save();}
   const wb=S.settings.wbtbAt,tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length];
-  const morning=h>=4&&h<12&&!s.sk.today;
+  const morning=h>=5&&h<12&&!s.sk.today&&!S.entries.some(e=>Date.now()-e.ts<8*36e5);
   const msg=s.sk.today?'Logged today. Streak safe!':(s.sk.cur?'Log a dream or "no recall" to keep your streak.':'Log your first dream to start a streak.');
   const wk=[];for(let i=6;i>=0;i--){const d=addDays(k,-i),on=s.sk.set.has(d),fz=s.sk.frozen.has(d);
     wk.push(`<div class="${on?'on':fz?'fz':''} ${i===0?'today':''}"><i>${on?ic('check'):fz?ic('snowflake'):''}</i>${parse(d).toLocaleDateString(undefined,{weekday:'narrow'})}</div>`);}
@@ -420,31 +427,36 @@ function noRecall(){gain(()=>{S.entries.push({id:'e'+Date.now(),ts:Date.now(),da
 /* ---------- Journal ---------- */
 let query='',tagFilter='';
 function journal(){
-  return `<div class="row" style="margin:8px 0 4px;align-items:center"><input placeholder="Search dreams or signs" value="${esc(query)}" oninput="query=this.value;$('#list').innerHTML=listHtml()" style="margin:0"><button class="icon" onclick="openCap()" aria-label="New dream">${ic('plus')}</button></div>
+  return `<div class="row" style="margin:8px 0 4px;align-items:center"><input placeholder="Search dreams or signs" value="${esc(query)}" oninput="query=this.value;searchSoon()" style="margin:0"><button class="icon" onclick="openCap()" aria-label="New dream">${ic('plus')}</button></div>
   ${tagFilter?`<div style="margin:8px 0"><button class="chip on" onclick="tagFilter='';render()">${esc(tagFilter)} ${ic('x')}</button></div>`:''}
   <div id="list">${listHtml()}</div>`;}
+let shown=50,sT=0;
+function swapList(){$('#view').classList.remove('anim');const l=$('#list');if(l)l.innerHTML=listHtml();}
+function searchSoon(){shown=50;clearTimeout(sT);sT=setTimeout(swapList,150);}
 function listHtml(){const q=query.toLowerCase();
-  const list=S.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts)
+  const all=S.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts)
    .filter(e=>(!tagFilter||(e.tags||[]).includes(tagFilter))&&(!q||(e.text+' '+(e.tags||[]).join(' ')+' '+(e.title||'')).toLowerCase().includes(q)));
+  const list=all.slice(0,shown);
   return list.length?list.map(e=>e.noRecall?`<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px 16px"><span class="muted" style="flex:1">${fmtDate(e.date)} · no recall</span><button class="sec icon" style="min-height:40px;width:40px" onclick="delEntry('${e.id}')" aria-label="Delete">${ic('trash-2')}</button></div>`:
   `<div class="card entry ${e.lucid?'lucid':''}" onclick="openCap('${e.id}')">
   <div class="muted sm">${fmtDate(e.date)}<span class="stars">${[1,2,3,4,5].map(n=>`<span class="${n<=(e.vivid||0)?'':'off'}">${ic('star')}</span>`).join('')}</span></div>
   <h3>${e.lucid?ic('moon'):''}${esc(e.title||'Untitled dream')}</h3>
-  <p>${esc(e.text.slice(0,150))}${e.text.length>150?'…':''}</p>${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`).join(''):
+  <p>${esc(e.text.slice(0,150))}${e.text.length>150?'…':''}</p>${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`).join('')+(all.length>shown?`<button class="sec block" style="margin:6px 0 12px" onclick="shown+=50;swapList()">Show more (${all.length-shown})</button>`:''):
   `<div class="card empty">${ic('book-open')}<div><b>${q||tagFilter?'No matches':'Your dream journal is empty'}</b></div><div class="muted" style="margin:4px 0 14px">${q||tagFilter?'Try a different word.':'Every entry earns XP and builds your streak.'}</div>${q||tagFilter?'':`<button onclick="openCap()">${ic('plus')}Log your first dream</button>`}</div>`;}
-function delEntry(id){const i=S.entries.findIndex(e=>e.id===id);if(i<0)return;const [e]=S.entries.splice(i,1);save();if(ov)closeOv(true);render();
-  toast('Dream deleted','trash-2',{label:'Undo',fn:()=>{S.entries.push(e);save();render();}});}
+function delEntry(id){const i=S.entries.findIndex(e=>e.id===id);if(i<0)return;const [e]=S.entries.splice(i,1);save();syncNative();if(ov)closeOv(true);render();
+  toast('Dream deleted','trash-2',{label:'Undo',fn:()=>{S.entries.push(e);save();syncNative();render();}});}
 
 /* ---------- overlays: capture, sheets, onboarding ---------- */
 let ov=null;
-function showOv(html,cls){const o=$('#ov');o.innerHTML=html;o.className='show '+(cls||'');document.body.classList.add('lock');}
-function closeOv(silent){ov=null;const o=$('#ov');o.className='';o.innerHTML='';document.body.classList.remove('lock','kb');if(!silent)render();}
+function showOv(html,cls){const o=$('#ov'),same=o.classList.contains('show')&&!o.classList.contains('out');o.innerHTML=html;o.className='show '+(cls||'');document.body.classList.add('lock');
+  if(same)o.querySelectorAll('.full,.sheet,.scrim').forEach(x=>x.style.animation='none');}
+function closeOv(silent){ov=null;const o=$('#ov');o.classList.add('out');document.body.classList.remove('lock','kb');setTimeout(()=>{if(!ov){o.className='';o.innerHTML='';}},210);if(!silent)render();}
 function draftSave(){if(!ov||ov.type!=='cap'||!ov.isNew)return;try{localStorage.setItem('ld_draft',JSON.stringify(ov.e))}catch(e){}}
 function openCap(id){
   let e,isNew=!id;
   if(id){e=Object.assign({},S.entries.find(x=>x.id===id));e.tags=(e.tags||[]).slice();}
   else{let d=null;try{d=JSON.parse(localStorage.getItem('ld_draft'))}catch(x){}
-    e=d&&d.text?d:{id:'',date:today(),title:'',text:'',lucid:false,vivid:3,tags:[]};if(d&&d.text)toast('Draft restored','pen-line');}
+    e=d&&d.text?d:{id:'',date:today(),title:'',text:'',lucid:false,vivid:3,tags:[]};if(d&&d.text){e.date=today();toast('Draft restored','pen-line');}}
   ov={type:'cap',e,isNew};renderCap(true);}
 function renderCap(focus){const e=ov.e;
   showOv(`<div class="full"><div class="topbar"><button class="sec icon" onclick="closeOv()" aria-label="Close">${ic('x')}</button><h1>${isNewT()}</h1>${hasBridge()?`<button class="sec icon" onclick="Android.dictate()" aria-label="Dictate">${ic('mic')}</button>`:''}</div>
@@ -454,18 +466,18 @@ function renderCap(focus){const e=ov.e;
   if(focus&&ov.isNew)setTimeout(()=>{const t=$('#c_text');t&&t.focus()},120);}
 const isNewT=()=>ov.isNew?'Log dream':'Edit dream';
 function capDetails(){const e=ov.e,signs=[...new Set([...topSigns(8).map(x=>x[0]),...e.tags])];
-  return `<div class="lab">How vivid was it?</div><div class="starsel">${[1,2,3,4,5].map(n=>`<button class="${n<=e.vivid?'on':''}" onclick="capSet('vivid',${n})" aria-label="${n} stars">${ic('star')}</button>`).join('')}</div>
+  return `<div class="lab">How vivid was it?</div><div class="starsel">${[1,2,3,4,5].map(n=>`<button class="${n<=e.vivid?'on':''} ${n===ov.popStar?'pop':''}" onclick="capSet('vivid',${n})" aria-label="${n} stars">${ic('star')}</button>`).join('')}</div>
    <button class="pill ${e.lucid?'on':''}" onclick="capSet('lucid',!ov.e.lucid)">${ic('moon')}${e.lucid?'I became lucid!':'Did you become lucid?'}</button>
    <div class="lab">Dream signs</div><div style="margin:4px 0 6px">${signs.map(t=>`<button class="chip ${e.tags.includes(t)?'on':''}" data-t="${esc(t)}" onclick="capTag(this.dataset.t)">${esc(t)}</button>`).join('')}</div>
    <div class="row" style="align-items:center"><input id="c_newtag" placeholder="Add a sign (people, places, oddities)" style="margin:0" onkeydown="if(event.key==='Enter'){capAddTag();event.preventDefault()}"><button class="sec icon" onclick="capAddTag()" aria-label="Add sign">${ic('plus')}</button></div>
    <div class="row" style="margin-top:14px"><div><label>Title (optional)</label><input value="${esc(e.title||'')}" oninput="ov.e.title=this.value;draftSave()" placeholder="Auto from your text"></div>
    <div><label>Date</label><input type="date" value="${e.date}" max="${dkey()}" onchange="ov.e.date=this.value||today()"></div></div>`;}
-function capSet(k,v){ov.e[k]=v;$('#capD').innerHTML=capDetails();draftSave();}
-function capTag(t){const a=ov.e.tags,i=a.indexOf(t);if(i>=0)a.splice(i,1);else a.push(t);$('#capD').innerHTML=capDetails();draftSave();}
-function capAddTag(){const i=$('#c_newtag'),t=i.value.trim().toLowerCase();if(!t)return;if(!ov.e.tags.includes(t))ov.e.tags.push(t);$('#capD').innerHTML=capDetails();draftSave();const n=$('#c_newtag');n&&n.focus();}
+function capSet(k,v){ov.popStar=k==='vivid'?v:0;ov.e[k]=v;$('#capD').innerHTML=capDetails();draftSave();}
+function capTag(t){ov.popStar=0;const a=ov.e.tags,i=a.indexOf(t);if(i>=0)a.splice(i,1);else a.push(t);$('#capD').innerHTML=capDetails();draftSave();}
+function capAddTag(){ov.popStar=0;const i=$('#c_newtag'),t=i.value.trim().toLowerCase();if(!t)return;if(!ov.e.tags.includes(t))ov.e.tags.push(t);$('#capD').innerHTML=capDetails();draftSave();const n=$('#c_newtag');n&&n.focus();}
 function onDictation(t){if(!ov||ov.type!=='cap')return;const x=$('#c_text');x.value=(x.value?x.value+' ':'')+t;ov.e.text=x.value;draftSave();}
 function onDictationError(){toast('Voice input is not available on this phone','mic');}
-function capNoRecall(){closeOv(true);noRecall();}
+function capNoRecall(){try{localStorage.removeItem('ld_draft')}catch(x){}closeOv(true);noRecall();}
 function saveEntry(){const e=ov.e,text=(e.text||'').trim();if(!text){toast('Write something, or tap "No recall"','pen-line');return;}
   const isNew=ov.isNew;let title=(e.title||'').trim();if(!title)title=text.split(/\s+/).slice(0,5).join(' ')+(words(text)>5?'…':'');
   const o={id:e.id||('e'+Date.now()),ts:e.ts||Date.now(),date:e.date||today(),title,text,tags:e.tags.slice(),vivid:e.vivid,lucid:!!e.lucid};
@@ -503,7 +515,7 @@ function setIntent(){const k=today(),sg=$('#sign').value,t=sg?`When I notice "${
   gain(()=>{S.prep[k]=Object.assign(S.prep[k]||{},{intent:true,intentText:t});},first?'Intention set':'Intention updated','target');render();}
 function setWbtb(at){if(at<Date.now()+6e4)at+=864e5;
   if(hasBridge()){const ok=bridge('scheduleWbtb',String(at));if(!ok){toast("Couldn't set the alarm. Check Alarms & reminders permission",'alarm-clock');return;}bridge('requestNotifications');}
-  else{toast('Alarms only work in the Android app','alarm-clock');}
+  else{toast('Alarms only work in the Android app','alarm-clock');return;}
   S.settings.wbtbAt=at;FRESH.add('p:wbtb');save();toast('Alarm set for '+new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'alarm-clock');renderSheet();render();}
 function wbtbIn(){const h=Number($('#wb').value);S.settings.wbtb=h;setWbtb(Date.now()+h*36e5);}
 function wbtbAtTime(){const[hh,mm]=$('#wbt').value.split(':').map(Number),d=new Date();d.setHours(hh,mm,0,0);setWbtb(d.getTime());}
@@ -527,12 +539,13 @@ function rcHtml(){const k=today(),c=S.checks[k]||0,g=S.settings.goal,last=rc===C
    <div class="dots">${CHECK_STEPS.map((_,i)=>`<i class="${i<=rc?'on':''}"></i>`).join('')}</div>
    <div class="step">${rc<0?'Tap the eye for a guided deep check (+2).':esc(CHECK_STEPS[rc])}</div>
    <div class="muted">${rc<0?'':last?'Tap to complete':'Tap for the next step'}</div>
-   ${rc<0?`<button class="sec block" style="margin-top:12px" onclick="quickCheck();$('#rcBox').innerHTML=rcHtml();header()">${ic('check')}Quick check (+1)</button>`:''}`;}
+   ${rc<0?`<button class="sec block" style="margin-top:12px" onclick="quickCheck();swapBox()">${ic('check')}Quick check (+1)</button>`:''}`;}
 function train(){return `<div class="card rc" id="rcBox">${rcHtml()}</div>
   ${H2('library','Techniques')}${TECH.map(([i,t,h])=>`<details ontoggle="if(this.open&&!S.read[today()]){S.read[today()]=true;save();header()}"><summary>${ic(i)}${t}</summary>${h}</details>`).join('')}`;}
 function rcNext(){if(rc<0)rc=0;else if(rc===CHECK_STEPS.length-1){const k=today();rc=-1;gain(()=>{S.checks[k]=(S.checks[k]||0)+2;},'Deep check complete','eye');vibe();
     if(S.checks[k]>=S.settings.goal&&S.checks[k]-2<S.settings.goal)setTimeout(()=>celebrate('target','Daily goal reached','You hit '+S.settings.goal+' reality checks today.'),600);}else rc++;
-  $('#rcBox').innerHTML=rcHtml();header();}
+  swapBox();}
+function swapBox(){$('#view').classList.remove('anim');$('#rcBox').innerHTML=rcHtml();header();}
 
 /* ---------- Progress ---------- */
 function progress(){const s=stats(),t=today(),r=real();
@@ -569,13 +582,12 @@ function applyRem(fromToggle){const s=S.settings;
   if($('#r_per')){s.per=+$('#r_per').value;s.start=+$('#r_s').value;s.end=+$('#r_e').value;if(s.end<=s.start){s.end=Math.min(24,s.start+1);}}
   save();bridge('setReminders',s.rem,s.per,s.start,s.end,true);
   if(fromToggle||true)toast(s.rem?`Reminders on: ${s.per} a day, ${hourLabel(s.start)} to ${hourLabel(s.end)}`:'Reminders off','bell');render();}
-function exportData(){const json=JSON.stringify(S);S.lastBackup=Date.now();save();
-  if(hasBridge())bridge('share',json);else{const b=$('#bk');b.style.display='block';b.value=json;b.select();try{document.execCommand('copy');toast('Backup copied to clipboard','download');}catch(e){}}
-  render();}
+function exportData(){S.lastBackup=Date.now();save();const json=JSON.stringify(S);render();
+  if(hasBridge())bridge('share',json);else{const b=$('#bk');if(b){b.style.display='block';b.value=json;b.select();try{document.execCommand('copy');toast('Backup copied to clipboard','download');}catch(e){}}}}
 function importFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(String(r.result).trim());if(!Array.isArray(d.entries))throw 0;
     if(!confirm('Replace everything on this phone with this backup ('+d.entries.length+' entries)?'))return;
-    localStorage.setItem('ld_v1',JSON.stringify(d));load();syncNative();bridge('setReminders',S.settings.rem,S.settings.per,S.settings.start,S.settings.end,true);toast('Backup restored','check');render();}
+    localStorage.setItem('ld_v1',JSON.stringify(d));load();lastLvl=stats().lvl;syncNative();bridge('setReminders',S.settings.rem,S.settings.per,S.settings.start,S.settings.end,true);toast('Backup restored','check');render();}
     catch(e){toast("That file isn't a Lucid Nights backup",'x');}};r.readAsText(f);inp.value='';}
 
 /* ---------- Onboarding ---------- */
@@ -605,10 +617,12 @@ function onBack(){
   if(ov){if(ov.type==='onb')return true;closeOv();return true;}
   if(tab!=='tonight'){go('tonight');return true;}
   return false;}
-function onResumeApp(){load();drain();syncNative();if(!ov)render();}
+function onResumeApp(){load();lastLvl=stats().lvl;drain();syncNative();if(!ov)render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)onResumeApp();});
-document.addEventListener('focusin',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))document.body.classList.add('kb');});
-document.addEventListener('focusout',()=>setTimeout(()=>{if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))document.body.classList.remove('kb');},50));
+const needsKb=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/date|time|file|checkbox/.test(el.type)));
+document.addEventListener('focusin',e=>{if(needsKb(e.target))document.body.classList.add('kb');});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!needsKb(document.activeElement)){document.body.classList.remove('kb');updateNav();}},50));
+window.addEventListener('resize',()=>updateNav());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>updateNav());
 
 buildNav();drain();syncNative();render(true);lastLvl=stats().lvl;
 if(S.settings.rem)bridge('setReminders',true,S.settings.per,S.settings.start,S.settings.end,false);
