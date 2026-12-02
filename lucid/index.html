@@ -294,6 +294,13 @@ main.leave.back{transform:translateX(28px) scale(.985)}
 .rcring .core .ic{width:1em;height:1em;position:static;transform:none}
 .entry.lucid{background:var(--grain),linear-gradient(90deg,#dfe9d2,#f4ebd9 55%);border-left:4px solid #7f9a6b}
 .sheet{overscroll-behavior:contain;touch-action:pan-y}.grab,.topbar{touch-action:none}.full{will-change:transform}
+/* ===== v5: smooth, never-empty tab transition ===== */
+@keyframes inR{from{transform:translateX(30px)}to{transform:none}}
+@keyframes inL{from{transform:translateX(-30px)}to{transform:none}}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+main.anim{animation:inR .34s cubic-bezier(.2,.9,.25,1)}main.anim.back{animation-name:inL}
+main.anim>*:not(#list),main.anim #list>*{animation:enter .4s cubic-bezier(.2,.9,.3,1) backwards;animation-delay:calc(var(--i,0)*36ms)}
+.full{will-change:auto}
 </style>
 </head>
 <body>
@@ -419,7 +426,7 @@ function buildNav(){$('#nav').innerHTML='<i class="navpill" id="pill"></i>'+[['t
 function updateNav(){if(!$('#nav').offsetWidth){setTimeout(updateNav,120);return;}let act=null;document.querySelectorAll('#nav button[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)act=b;});
   const p=$('#pill');if(!p)return;if(!act){p.style.opacity=0;return;}p.style.opacity='';p.style.width=act.offsetWidth+'px';p.style.transform='translateX('+act.offsetLeft+'px)';
   if(!p.classList.contains('ready'))requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('ready')));}
-function stagger(v){let i=0;[...v.children].forEach(c=>{if(c.id==='list')[...c.children].forEach((x,j)=>x.style.setProperty('--i',Math.min(j,12)));else c.style.setProperty('--i',Math.min(i++,12));});
+function stagger(v){let i=0;[...v.children].forEach(c=>{if(c.id==='list')[...c.children].forEach((x,j)=>x.style.setProperty('--i',Math.min(j,5)));else c.style.setProperty('--i',Math.min(i++,5));});
   v.querySelectorAll('.week div').forEach((d,j)=>d.style.setProperty('--d',j));v.querySelectorAll('.heat i').forEach((d,j)=>d.style.setProperty('--c',j));}
 function animateNumbers(root){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   root.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,suf=el.dataset.s||'',t0=performance.now();el.textContent='0'+suf;
@@ -431,14 +438,10 @@ function render(anim,dir){_st=null;header();updateNav();
   const v=$('#view');v.innerHTML=({tonight,journal,train,progress,settings})[tab]();
   v.className=anim?('anim '+(dir||'')):'';FRESH.clear();
   if(anim){stagger(v);animateNumbers(v);}}
-let goT=0;
 function go(t,keep){if(t===tab&&!ov&&!keep){window.scrollTo({top:0,behavior:'smooth'});return;}
-  const hadOv=!!ov;if(ov)closeOv(true);if(t==='journal')shown=50;
-  const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';updateNav();
-  const v=$('#view'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;clearTimeout(goT);
-  if(hadOv||reduce||!v.firstChild){render(true,dir);window.scrollTo(0,0);return;}
-  v.className='leave'+(dir==='back'?' back':'');
-  goT=setTimeout(()=>{render(true,dir);window.scrollTo(0,0);},150);}
+  if(ov)closeOv(true);if(t==='journal')shown=50;
+  const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';
+  render(true,dir);window.scrollTo(0,0);}
 function routeTo(t){if(t==='capture'){go('tonight');openCap();}else if(['tonight','journal','train','progress','settings'].includes(t))go(t);}
 const H2=(i,t)=>`<h2>${ic(i)}${t}</h2>`;
 function topSigns(n=5){const c={};real().forEach(e=>(e.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n);}
