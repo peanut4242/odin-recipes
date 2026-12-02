@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APKs
 
 on:
   push:
@@ -17,10 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
+      - name: Build Odin Recipes APK
         working-directory: android
+        run: gradle assembleDebug --no-daemon
+      - name: Build Lucid Nights APK
+        working-directory: lucid-android
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: odin-recipes-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lucid-nights-apk
+          path: lucid-android/app/build/outputs/apk/debug/app-debug.apk

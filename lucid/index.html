@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lucid Nights</title>
+<style>
+:root{--bg:#0b0d1f;--card:#161a38;--card2:#1f2450;--tx:#e9ebff;--mut:#8d93c7;--ac:#8b7cff;--ac2:#5ee0d0;--warn:#ffc46b;--bad:#ff7a90}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(ellipse at top,#171a45 0,#0b0d1f 60%) fixed;color:var(--tx);font:16px/1.45 system-ui,sans-serif;padding:0 0 84px}
+header{padding:calc(14px + env(safe-area-inset-top,0)) 16px 10px;position:sticky;top:0;background:rgba(11,13,31,.92);backdrop-filter:blur(8px);z-index:5}
+.lvl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.bar{height:8px;background:var(--card);border-radius:8px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+main{padding:8px 16px}
+h2{margin:18px 0 8px;font-size:18px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:10px 0}
+.hero{background:linear-gradient(135deg,#3a2f8f,#1d6f86);display:flex;align-items:center;gap:14px}
+.hero .big{font-size:44px;font-weight:800;line-height:1}
+.muted{color:var(--mut);font-size:14px}
+button,.btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:12px 16px;font:600 15px system-ui;cursor:pointer}
+button.sec{background:var(--card2)}button.ok{background:var(--ac2);color:#06231f}button.bad{background:#4a2130;color:var(--bad)}
+button.block{width:100%}
+input,textarea,select{width:100%;background:#0f1230;color:var(--tx);border:1px solid #2c3270;border-radius:10px;padding:10px;font:15px system-ui;margin:4px 0 8px}
+textarea{min-height:130px}label{font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #232859}.chk:last-child{border:0}
+.chk input{width:22px;height:22px;margin:0;flex:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0e1130;border-top:1px solid #262b66;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;background:none;border-radius:0;color:var(--mut);padding:10px 0;font-size:12px}
+nav button.on{color:var(--ac2)}nav span{display:block;font-size:20px}
+.tag{display:inline-block;background:var(--card2);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0;color:var(--ac2)}
+.lucid{border-left:4px solid var(--ac2)}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge{background:var(--card2);border-radius:12px;padding:10px 4px;text-align:center;font-size:12px}.badge.lock{opacity:.35;filter:grayscale(1)}
+.badge b{display:block;font-size:26px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:var(--card2);border-radius:12px;padding:10px}.stat b{font-size:26px;display:block}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ac2);color:#06231f;padding:10px 16px;border-radius:20px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:9;text-align:center;max-width:90%}
+#toast.show{opacity:1}
+details{background:var(--card);border-radius:14px;padding:12px;margin:8px 0}summary{font-weight:700;cursor:pointer}details p,details li{color:#cfd3ff;font-size:14px}
+.rc{text-align:center;padding:22px}.rc .step{font-size:20px;min-height:60px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="lvl"><b id="lvlName"></b><span id="xpTxt"></span></div>
+  <div class="bar"><i id="xpBar"></i></div>
+</header>
+<main id="view"></main>
+<div id="toast"></div>
+<nav id="nav"></nav>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n));};
+const fmtDate=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});};
+const hasBridge=()=>typeof Android!=='undefined';
+
+let S;
+function load(){try{S=JSON.parse(localStorage.getItem('ld_v1'))}catch(e){S=null}
+  S=Object.assign({entries:[],checks:{},prep:{},seen:[],settings:{rem:false,per:8,start:9,end:21,bed:'23:00',wbtb:5,goal:10}},S||{});
+  S.settings=Object.assign({rem:false,per:8,start:9,end:21,bed:'23:00',wbtb:5,goal:10},S.settings);}
+function save(){try{localStorage.setItem('ld_v1',JSON.stringify(S))}catch(e){}}
+load();
+
+/* ---------- derived stats ---------- */
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+function streaks(){
+  const set=new Set(S.entries.map(e=>e.date));const t=dkey();
+  let d=set.has(t)?t:addDays(t,-1),cur=0;while(set.has(d)){cur++;d=addDays(d,-1);}
+  const days=[...set].sort();let best=0,run=0,prev=null;
+  for(const k of days){run=(prev&&addDays(prev,1)===k)?run+1:1;best=Math.max(best,run);prev=k;}
+  return{cur,best,today:set.has(t)};
+}
+function stats(){
+  const n=S.entries.length,lucid=S.entries.filter(e=>e.lucid).length;
+  const checksTotal=Object.values(S.checks).reduce((a,b)=>a+b,0);
+  const checkXp=Object.values(S.checks).reduce((a,b)=>a+Math.min(b,20),0);
+  const intents=Object.values(S.prep).filter(p=>p.intent).length;
+  const xp=S.entries.reduce((a,e)=>a+10+Math.min(15,Math.floor(words(e.text)/20))+(e.lucid?50:0),0)+checkXp+intents*5;
+  const sk=streaks();
+  const lvl=Math.floor(Math.sqrt(xp/25))+1,base=25*(lvl-1)**2,next=25*lvl**2;
+  const t=dkey();let rec=0;const set=new Set(S.entries.map(e=>e.date));for(let i=0;i<30;i++)if(set.has(addDays(t,-i)))rec++;
+  return{n,lucid,checksTotal,xp,sk,lvl,base,next,rec,intents};
+}
+const LEVELS=['Sleepwalker','Dream Spotter','Dream Diver','Night Explorer','Lucid Initiate','Dream Weaver','Oneironaut','Lucid Adept','Dream Architect','Dream Sage'];
+const BADGES=[
+ {n:'First Dream',i:'📖',t:s=>s.n>=1},{n:'10 Dreams',i:'📚',t:s=>s.n>=10},{n:'50 Dreams',i:'🗄️',t:s=>s.n>=50},
+ {n:'3-Day Streak',i:'🔥',t:s=>s.sk.best>=3},{n:'7-Day Streak',i:'⚡',t:s=>s.sk.best>=7},{n:'30-Day Streak',i:'👑',t:s=>s.sk.best>=30},
+ {n:'First Lucid!',i:'🌙',t:s=>s.lucid>=1},{n:'5 Lucids',i:'🌌',t:s=>s.lucid>=5},{n:'25 Lucids',i:'🪐',t:s=>s.lucid>=25},
+ {n:'100 Checks',i:'👁️',t:s=>s.checksTotal>=100},{n:'500 Checks',i:'🔮',t:s=>s.checksTotal>=500},{n:'Intent Setter',i:'🎯',t:s=>s.intents>=7}
+];
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600);}
+function checkBadges(){const s=stats();const fresh=BADGES.filter(b=>b.t(s)&&!S.seen.includes(b.n));
+  if(fresh.length){fresh.forEach(b=>S.seen.push(b.n));save();toast('🏅 Badge unlocked: '+fresh.map(b=>b.n).join(', '));}}
+function header(){const s=stats();$('#lvlName').textContent='Lv '+s.lvl+' · '+LEVELS[Math.min(s.lvl-1,LEVELS.length-1)];
+  $('#xpTxt').textContent=s.xp+' / '+s.next+' XP';$('#xpBar').style.width=Math.min(100,(s.xp-s.base)/(s.next-s.base)*100)+'%';}
+
+/* ---------- content ---------- */
+const TIPS=[
+ 'Recall is the foundation: write down even a single image or feeling the moment you wake, before moving.',
+ 'Do a reality check every time you walk through a doorway. It builds an automatic habit that carries into dreams.',
+ 'Before sleep, repeat: "Next time I\'m dreaming, I will remember I\'m dreaming." Visualise it happening.',
+ 'Wake after ~5-6 hours, stay up for 10-20 minutes reading about lucid dreaming, then go back to sleep with intention (WBTB).',
+ 'In dreams, text and clocks shift. Read something twice - if it changes, you\'re dreaming.',
+ 'When you become lucid, rub your hands together and stay calm. Excitement wakes you up.',
+ 'Look for your dream signs: recurring people, places or oddities. Tag them in your journal and watch for them.',
+ 'Consistency beats intensity. Ten honest minutes tonight is worth more than an hour once a week.',
+ 'Avoid heavy meals and screens right before bed - better sleep means longer, more vivid REM.',
+ 'Missed a night? No problem. Your streak is about showing up, so log what you can tomorrow.'
+];
+const CHECK_STEPS=['Look at your hands. Do they look normal? Count your fingers.','Pinch your nose shut and try to breathe in. Can you?','Look away from any text, then read it again. Did it change?','Check the time, look away, check again. Is it consistent?','Ask honestly: "Am I dreaming right now?" Notice your surroundings.'];
+const TECH=[
+ ['MILD (Mnemonic Induction)','<ol><li>As you fall asleep (or after waking in the night), recall a recent dream.</li><li>Pick a dream sign from it.</li><li>Repeat: "Next time I\'m dreaming, I\'ll realize I\'m dreaming."</li><li>Imagine re-entering that dream, spotting the sign, and becoming lucid.</li><li>Repeat until you fall asleep.</li></ol>'],
+ ['WBTB (Wake Back To Bed)','<p>Sleep ~5-6 hours, wake up, stay up 10-20 minutes (read, journal), then do MILD while going back to sleep. The most effective single boost. Use the alarm on the Tonight tab.</p>'],
+ ['WILD (Wake-Initiated)','<p>After WBTB, lie still and relax your body while keeping the mind alert. You may feel buzzing, hear sounds or see images (hypnagogia). Stay calm and let the dream form around you. Advanced: expect many tries.</p>'],
+ ['Reality checks','<p>Do 8-15 a day, each time truly asking whether you are dreaming. Use the Train tab button or let reminders prompt you.</p>'],
+ ['Dream recall','<ul><li>Keep your journal beside the bed.</li><li>Stay still on waking and replay the dream.</li><li>Write everything, even fragments.</li><li>Give each dream a title.</li></ul>'],
+ ['Staying lucid','<ul><li>Rub your hands together.</li><li>Spin your dream body.</li><li>Calmly say "clarity now".</li><li>Touch objects to stay grounded.</li><li>Give yourself a simple goal: fly, meet someone, change the scene.</li></ul>']
+];
+const ACTIONS=['Take a moment: where are you? How did you get here?','Is this a dream? Look at your hands.','Reality check time! Pinch nose and breathe in.','Stop. Look around. What is odd about this moment?','Read something twice. Did it change?'];
+
+/* ---------- views ---------- */
+let tab='tonight',editing=null,query='';
+function topSigns(n=5){const c={};S.entries.forEach(e=>(e.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n);}
+function render(){
+  header();
+  $('#nav').innerHTML=[['tonight','🌙','Tonight'],['journal','📖','Journal'],['train','🎯','Train'],['progress','📈','Progress']]
+    .map(([k,i,l])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join('');
+  $('#view').innerHTML=({tonight,journal,train,progress})[tab]();
+  if(tab==='train')drawReminderUI();
+}
+function go(t){tab=t;editing=null;render();window.scrollTo(0,0);}
+
+function tonight(){
+  const s=stats(),k=dkey(),p=S.prep[k]||{},tip=TIPS[Math.floor(Date.now()/864e5)%TIPS.length],h=new Date().getHours();
+  const checks=S.checks[k]||0,goal=S.settings.goal;
+  const morning=h<11&&!s.sk.today;
+  const signs=topSigns();
+  const msg=s.sk.today?'Dream logged today. Streak safe!':(s.sk.cur?'Log a dream today to keep your streak alive!':'Log a dream to start your streak.');
+  return `
+  ${morning?`<div class="card" style="background:#3b2d6e"><b>☀️ Good morning!</b><p class="muted" style="margin:4px 0 10px">Capture your dream before it fades - even fragments count.</p><button class="ok block" onclick="newEntry()">Log last night's dream</button></div>`:''}
+  <div class="card hero"><div class="big">🔥${s.sk.cur}</div><div><b>${s.sk.cur===1?'day':'day'} streak</b><div style="opacity:.9;font-size:14px">${msg}<br>Best: ${s.sk.best} · Lucid dreams: ${s.lucid}</div></div></div>
+  <div class="card"><b>💡 Today's tip</b><p class="muted" style="margin:6px 0 0">${tip}</p></div>
+  <h2>Tonight's prep</h2>
+  <div class="card">
+    <div class="chk"><input type="checkbox" ${checks>=goal?'checked':''} disabled><div>Reality checks today: <b>${checks}/${goal}</b><div class="muted">Do them on the Train tab</div></div></div>
+    <div class="chk"><input type="checkbox" ${p.journal?'checked':''} onchange="prep('journal',this.checked)"><div>Journal and pen by the bed</div></div>
+    <div class="chk"><input type="checkbox" ${p.intent?'checked':''} disabled><div>Dream intention set${p.intentText?`<div class="muted">"${esc(p.intentText)}"</div>`:''}</div></div>
+  </div>
+  <h2>Set tonight's intention</h2>
+  <div class="card">
+    <label>Dream sign to watch for ${signs.length?'(from your journal)':'(add tags to dreams to see your own)'}</label>
+    <select id="sign">${signs.map(([t])=>`<option>${esc(t)}</option>`).join('')}<option value="">something odd happening</option></select>
+    <button class="block" onclick="setIntent()">I'm setting my intention 🎯</button>
+    <p class="muted">Say it and picture it: "When I notice <i>this</i>, I'll realize I'm dreaming."</p>
+  </div>
+  <h2>Wake Back To Bed alarm</h2>
+  <div class="card">
+    <div class="row"><div><label>Bedtime</label><input type="time" id="bed" value="${S.settings.bed}"></div>
+    <div><label>Wake after</label><select id="wb">${[4.5,5,5.5,6].map(x=>`<option ${x==S.settings.wbtb?'selected':''} value="${x}">${x} h</option>`).join('')}</select></div></div>
+    <div class="row"><button onclick="setWbtb()">Schedule alarm ⏰</button><button class="sec" onclick="cancelWbtb()">Cancel</button></div>
+    <p class="muted" id="wbMsg">Stay up 10-20 min after waking, then do MILD while falling back asleep.</p>
+  </div>`;
+}
+function prep(key,v){const k=dkey();S.prep[k]=Object.assign(S.prep[k]||{},{[key]:v});save();render();}
+function setIntent(){const k=dkey(),sg=$('#sign').value;
+  const t=sg?`When I notice "${sg}", I'll realize I'm dreaming.`:`When something odd happens, I'll realize I'm dreaming.`;
+  const first=!(S.prep[k]&&S.prep[k].intent);S.prep[k]=Object.assign(S.prep[k]||{},{intent:true,intentText:t});save();
+  toast(first?'🎯 Intention set +5 XP':'Intention updated');render();checkBadges();}
+function wbtbTime(){const[b,m]=$('#bed').value.split(':').map(Number),hrs=Number($('#wb').value);
+  const d=new Date();d.setHours(b,m,0,0);let t=d.getTime()+hrs*36e5;if(t<Date.now())t+=864e5;return t;}
+function setWbtb(){S.settings.bed=$('#bed').value;S.settings.wbtb=Number($('#wb').value);save();
+  const t=wbtbTime(),str=new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  if(hasBridge()){Android.requestNotifications();Android.scheduleWbtb(String(t));$('#wbMsg').textContent='⏰ Alarm set for '+str+'. Sleep well!';toast('WBTB alarm set for '+str);}
+  else $('#wbMsg').textContent='Suggested wake time: '+str+' (alarms only work in the Android app).';}
+function cancelWbtb(){if(hasBridge())Android.cancelWbtb();$('#wbMsg').textContent='Alarm cancelled.';}
+
+function journal(){
+  if(editing!==null)return form();
+  const q=query.toLowerCase();
+  const list=S.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts)
+    .filter(e=>!q||(e.text+' '+(e.tags||[]).join(' ')+' '+(e.title||'')).toLowerCase().includes(q));
+  return `<div class="row" style="margin:8px 0"><input placeholder="Search dreams or tags…" value="${esc(query)}" oninput="query=this.value;render2()" style="margin:0"><button style="flex:none" onclick="newEntry()">＋ New</button></div>
+  <div id="list">${listHtml(list)}</div>`;
+}
+function render2(){const q=query.toLowerCase();const list=S.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).filter(e=>!q||(e.text+' '+(e.tags||[]).join(' ')+' '+(e.title||'')).toLowerCase().includes(q));$('#list').innerHTML=listHtml(list);}
+function listHtml(list){return list.length?list.map(e=>`<div class="card ${e.lucid?'lucid':''}" onclick="editEntry('${e.id}')">
+  <div class="row" style="justify-content:space-between"><b style="flex:3">${e.lucid?'🌙 ':''}${esc(e.title||'Untitled dream')}</b><span class="muted" style="text-align:right">${fmtDate(e.date)}</span></div>
+  <div class="muted" style="margin:4px 0;white-space:pre-wrap">${esc(e.text.slice(0,160))}${e.text.length>160?'…':''}</div>
+  ${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<span class="muted"> ${'★'.repeat(e.vivid||0)}</span></div>`).join(''):`<div class="card muted" style="text-align:center">No dreams yet. Tap ＋ New and capture your first one. Every entry earns XP and builds your streak.</div>`;}
+function newEntry(){editing={id:'',date:dkey(),title:'',text:'',lucid:false,vivid:3,tags:[]};tab='journal';render();window.scrollTo(0,0);}
+function editEntry(id){editing=Object.assign({},S.entries.find(e=>e.id===id));render();window.scrollTo(0,0);}
+function form(){const e=editing;return `<h2>${e.id?'Edit dream':'New dream'}</h2><div class="card">
+  <label>Date</label><input type="date" id="f_date" value="${e.date}" max="${dkey()}">
+  <label>Title</label><input id="f_title" value="${esc(e.title||'')}" placeholder="Give it a name">
+  <label>What happened?</label><textarea id="f_text" placeholder="People, places, feelings, anything odd…">${esc(e.text)}</textarea>
+  <label>Dream signs / tags (comma separated)</label><input id="f_tags" value="${esc((e.tags||[]).join(', '))}" placeholder="flying, my old school, teeth">
+  <div class="row"><div><label>Vividness</label><select id="f_vivid">${[1,2,3,4,5].map(n=>`<option ${n==e.vivid?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="chk" style="border:0"><input type="checkbox" id="f_lucid" ${e.lucid?'checked':''}><b>Lucid! 🌙</b></div></div>
+  <div class="row"><button class="ok" onclick="saveEntry()">Save</button><button class="sec" onclick="editing=null;render()">Cancel</button></div>
+  ${e.id?`<button class="bad block" style="margin-top:8px" onclick="delEntry('${e.id}')">Delete</button>`:''}</div>`;}
+function saveEntry(){const text=$('#f_text').value.trim();if(!text){toast('Write something first');return;}
+  const before=stats();
+  const o={id:editing.id||('e'+Date.now()),ts:editing.ts||Date.now(),date:$('#f_date').value||dkey(),title:$('#f_title').value.trim(),text,
+    tags:$('#f_tags').value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean),vivid:Number($('#f_vivid').value),lucid:$('#f_lucid').checked};
+  const i=S.entries.findIndex(e=>e.id===o.id);if(i>=0)S.entries[i]=o;else S.entries.push(o);
+  save();editing=null;const after=stats();
+  toast(i>=0?'Saved':(o.lucid?'🌙 LUCID DREAM! +':'✨ Dream logged +')+(after.xp-before.xp)+' XP'+(after.sk.cur>before.sk.cur?' · 🔥'+after.sk.cur:''));
+  if(after.lvl>before.lvl)setTimeout(()=>toast('⬆️ Level up! '+LEVELS[Math.min(after.lvl-1,LEVELS.length-1)]),2700);
+  render();setTimeout(checkBadges,i>=0?0:3200);}
+function delEntry(id){if(confirm('Delete this dream?')){S.entries=S.entries.filter(e=>e.id!==id);save();editing=null;render();}}
+
+let rc=-1;
+function train(){const k=dkey(),c=S.checks[k]||0,g=S.settings.goal;
+  return `<div class="card rc"><div class="muted">Today</div><div style="font-size:42px;font-weight:800">${c}<span class="muted">/${g}</span></div>
+   <div class="bar"><i style="width:${Math.min(100,c/g*100)}%"></i></div>
+   <div class="step" id="rcStep">${rc<0?'Tap to do a reality check right now. Really question it.':esc(CHECK_STEPS[rc])}</div>
+   <button class="block ${rc===CHECK_STEPS.length-1?'ok':''}" onclick="rcNext()">${rc<0?'Start reality check 👁️':rc===CHECK_STEPS.length-1?'Done ✓ (+1)':'Next →'}</button></div>
+   <h2>Reality-check reminders</h2><div class="card" id="remBox"></div>
+   <h2>Techniques</h2>${TECH.map(([t,h])=>`<details><summary>${t}</summary>${h}</details>`).join('')}`;}
+function rcNext(){if(rc<0){rc=0;}else if(rc===CHECK_STEPS.length-1){const k=dkey();S.checks[k]=(S.checks[k]||0)+1;save();rc=-1;
+    const c=S.checks[k];toast(c<=20?'+1 XP · '+c+' today':c+' today');if(c===S.settings.goal)setTimeout(()=>toast('🎯 Daily goal reached!'),2700);render();checkBadges();return;}else rc++;render();}
+function drawReminderUI(){const s=S.settings;$('#remBox').innerHTML=`
+  <div class="chk" style="border:0"><input type="checkbox" id="r_on" ${s.rem?'checked':''}><b>Random reminders during the day</b></div>
+  <div class="row"><div><label>Per day</label><input type="number" id="r_per" min="2" max="30" value="${s.per}"></div>
+  <div><label>From (hour)</label><input type="number" id="r_s" min="0" max="22" value="${s.start}"></div>
+  <div><label>To (hour)</label><input type="number" id="r_e" min="1" max="23" value="${s.end}"></div></div>
+  <div class="row"><div><label>Daily check goal</label><input type="number" id="r_g" min="3" max="40" value="${s.goal}"></div><div></div></div>
+  <button class="block" onclick="saveRem()">Save reminders</button>
+  <p class="muted">${hasBridge()?'Notifications are sent by the app, even when closed.':'Reminders only work in the Android app.'}</p>`;}
+function saveRem(){const s=S.settings;s.rem=$('#r_on').checked;s.per=Math.max(2,Math.min(30,+$('#r_per').value||8));
+  s.start=Math.max(0,Math.min(22,+$('#r_s').value||9));s.end=Math.max(s.start+1,Math.min(23,+$('#r_e').value||21));s.goal=Math.max(3,+$('#r_g').value||10);save();
+  if(hasBridge()){Android.requestNotifications();Android.setReminders(s.rem,s.per,s.start,s.end);}
+  toast(s.rem?'Reminders on ('+s.per+'/day)':'Reminders off');render();}
+
+function progress(){const s=stats(),t=dkey(),days=[];
+  for(let i=13;i>=0;i--){const k=addDays(t,-i),es=S.entries.filter(e=>e.date===k);days.push({k,n:es.length,l:es.some(e=>e.lucid)});}
+  const mx=Math.max(1,...days.map(d=>d.n));
+  const bars=days.map((d,i)=>{const h=d.n/mx*70;return `<rect x="${i*22+2}" y="${80-h}" width="16" height="${Math.max(h,3)}" rx="4" fill="${d.l?'#5ee0d0':d.n?'#8b7cff':'#262b66'}"/>`}).join('');
+  const rate=s.n?Math.round(s.lucid/s.n*100):0;
+  return `<div class="stats">
+   <div class="stat"><b>${s.sk.cur}</b>current streak</div><div class="stat"><b>${s.sk.best}</b>best streak</div>
+   <div class="stat"><b>${s.n}</b>dreams logged</div><div class="stat"><b>${s.lucid}</b>lucid dreams</div>
+   <div class="stat"><b>${rate}%</b>lucid rate</div><div class="stat"><b>${Math.round(s.rec/30*100)}%</b>recall (30 days)</div></div>
+  <h2>Last 14 days</h2><div class="card"><svg viewBox="0 0 308 84" width="100%">${bars}</svg><div class="muted">Teal = lucid · Purple = dream logged</div></div>
+  <h2>Your dream signs</h2><div class="card">${topSigns(10).map(([t,c])=>`<span class="tag">${esc(t)} ×${c}</span>`).join('')||'<span class="muted">Add tags when journaling to discover patterns - they become your lucid triggers.</span>'}</div>
+  <h2>Badges</h2><div class="badges">${BADGES.map(b=>`<div class="badge ${b.t(s)?'':'lock'}"><b>${b.i}</b>${b.n}</div>`).join('')}</div>
+  <h2>Backup</h2><div class="card"><div class="row"><button class="sec" onclick="exportData()">Export</button><button class="sec" onclick="importData()">Import</button></div><textarea id="bk" style="display:none;min-height:100px" placeholder="Paste backup here"></textarea><button id="bkgo" class="ok block" style="display:none" onclick="doImport()">Restore</button></div>`;}
+function exportData(){const b=$('#bk');b.style.display='block';b.value=JSON.stringify(S);b.select();try{document.execCommand('copy');toast('Backup copied to clipboard');}catch(e){}}
+function importData(){$('#bk').style.display='block';$('#bk').value='';$('#bkgo').style.display='block';}
+function doImport(){try{const d=JSON.parse($('#bk').value);if(!Array.isArray(d.entries))throw 0;localStorage.setItem('ld_v1',JSON.stringify(d));load();toast('Restored');render();}catch(e){toast('Invalid backup');}}
+
+render();
+if(hasBridge()&&S.settings.rem)Android.setReminders(true,S.settings.per,S.settings.start,S.settings.end);
+</script>
+</body>
+</html>
