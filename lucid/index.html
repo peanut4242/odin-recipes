@@ -350,6 +350,20 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 .chal.done .tic{background:#7f9a6b;color:#fff8ea}
 .formerr{color:#a3361b;font-size:15px;margin:0 0 10px;min-height:0}.formok{color:#4a6339;font-size:15px;margin:0 0 10px}
 .cmhero{text-align:center;padding:22px 16px}.cmhero .hi2{width:72px;height:72px;border-radius:22px;background:#c8643b;color:#fff8ea;display:grid;place-items:center;font-size:36px;margin:0 auto 12px;box-shadow:0 5px 0 #8a3f22}
+/* ===== v9: community card ===== */
+.card.tap{padding:14px 16px}
+.cmcard{padding:0;overflow:hidden;cursor:pointer;margin:12px 0}
+.cmtop{display:flex;align-items:center;gap:14px;padding:16px}
+.cmtop .tx{flex:1;min-width:0}.cmtop b{font-size:21px}.cmtop>.ic:last-child{color:#a5957b;font-size:22px}
+.cmbadge{width:54px;height:54px;border-radius:17px;background:#c8643b;color:#fff8ea;display:grid;place-items:center;font-size:28px;flex:none;box-shadow:0 3px 0 #8a3f22}
+.cmsub{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);background:rgba(200,100,59,.07)}
+.cmsub .tx{flex:1;min-width:0}
+.cmjoin{margin:0 16px 16px;min-height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;background:#c8643b;color:#fff8ea;box-shadow:0 3px 0 #8a3f22}
+.cmcard:active{transform:scale(.985)}
+button:disabled{opacity:.6;box-shadow:none;transform:none;cursor:default}
+button.cd{background:#e7dcc3;color:var(--ink2);box-shadow:none;gap:6px;font-variant-numeric:tabular-nums}
+button.cd.ok{background:#dfe6d3}
+.rcring.cooling{opacity:1}.rcring.cooling .core{animation:none;filter:saturate(.35) brightness(1.08)}
 </style>
 </head>
 <body>
@@ -388,10 +402,10 @@ try{const o=JSON.parse(localStorage.getItem('ld_dev_sb')||'null');if(o&&o.url)Ob
 const sbOn=()=>!!(SB.url&&SB.key&&!/^__/.test(SB.url)&&!/^__/.test(SB.key));
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('ld_auth')||'null');}catch(e){}
 
-const DEF={rem:false,per:8,start:9,end:21,wbtb:5,goal:10,wbtbAt:0};
+const DEF={rem:false,per:8,start:9,end:21,wbtb:5,goal:10,wbtbAt:0,cd:10};
 let S,_st=null;
 function load(){_st=null;let r=null;try{r=JSON.parse(localStorage.getItem('ld_v1'))}catch(e){}
-  S=Object.assign({entries:[],checks:{},prep:{},read:{},chalDone:{},seen:[],settings:{},onboarded:false,lastBackup:0},r||{});
+  S=Object.assign({lastCheckAt:0,entries:[],checks:{},prep:{},read:{},chalDone:{},seen:[],settings:{},onboarded:false,lastBackup:0},r||{});
   S.settings=Object.assign({},DEF,S.settings);if(S.entries.length&&!S.onboarded)S.onboarded=true;}
 function save(){_st=null;try{localStorage.setItem('ld_v1',JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon();}
 load();
@@ -495,7 +509,8 @@ function render(anim,dir){_st=null;header();updateNav();
   const v=$('#view');v.innerHTML=({tonight,journal,train,progress,settings,community})[tab]();
   v.className=anim?('anim '+(dir||'')):'';FRESH.clear();
   if(anim){stagger(v);animateNumbers(v);}
-  if(tab==='community')commEnter();}
+  if(tab==='community')commEnter();
+  if(cdMs()>0)cdStart();}
 function go(t,keep){if(t===tab&&!ov&&!keep){window.scrollTo({top:0,behavior:'smooth'});return;}
   if(ov)closeOv(true);if(t==='journal')shown=50;
   const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';
@@ -535,7 +550,7 @@ function tonight(){
   <div class="card hero"><div class="hero-top"><div class="flame">${ic('flame')}</div><div><div class="big"><span data-n="${s.sk.cur}">${s.sk.cur}</span><span style="font-size:17px;font-weight:600;opacity:.85"> day streak</span></div><div class="sub">${msg}</div></div></div>
     <div class="week">${wk.join('')}</div>
     ${s.sk.freezes?`<div class="freeze">${ic('snowflake')}${s.sk.freezes} streak freeze${s.sk.freezes>1?'s':''} ready</div>`:''}</div>
-  <div class="card rc" style="padding:14px 16px"><div class="row" style="align-items:center"><div style="text-align:left"><b>Reality checks</b><div class="muted">${checks} of ${goal} today</div><div class="pbar" style="margin-top:6px"><i style="width:${Math.min(100,checks/goal*100)}%"></i></div></div><button class="ok" style="flex:none" onclick="quickCheck();render()">${ic('eye')}Check now</button></div></div>
+  <div class="card rc" style="padding:14px 16px"><div class="row" style="align-items:center"><div style="text-align:left"><b>Reality checks</b><div class="muted">${checks} of ${goal} today</div><div class="pbar" style="margin-top:6px"><i style="width:${Math.min(100,checks/goal*100)}%"></i></div></div>${cdMs()>0?cdBtn('ok','style="flex:none"'):`<button class="ok" style="flex:none" onclick="quickCheck();render()">${ic('eye')}Check now</button>`}</div></div>
   ${communityCard()}
   ${H2('list-checks',`Daily quests <span style="margin-left:auto;text-transform:none;letter-spacing:0">${qd}/3${qd===3?' · +20 bonus':''}</span>`)}
   <div class="card" style="padding:6px 16px">${qs.map(q=>{const d=questDone(q,k);return `<div class="q ${d?'done':''}" onclick="${d?'':`QDEF.${q}.go()`}"><span class="box ${d?'on':''} ${FRESH.has('q:'+q)?'fresh':''}">${ic('check')}</span><span class="tx">${QDEF[q].t}</span><span class="xp">+10 XP</span></div>`}).join('')}</div>
@@ -550,8 +565,17 @@ function tonight(){
   ${back?`<div class="card tap" onclick="go('settings')" style="margin-bottom:0">${ic('download')}<span class="tx"><b>Back up your dreams</b><div class="muted sm">Save a copy to Google Drive</div></span>${ic('chevron-right')}</div>`:''}`;
 }
 function prep(key,v){const k=today();if(v)FRESH.add('p:'+key);S.prep[k]=Object.assign(S.prep[k]||{},{[key]:v});save();render();}
-function quickCheck(){const k=today();gain(()=>{S.checks[k]=(S.checks[k]||0)+1;},()=>S.checks[k]+(S.checks[k]===1?' check today':' checks today'),'eye');vibe();
-  if(S.checks[k]===S.settings.goal)setTimeout(()=>celebrate('target','Daily goal reached','You hit '+S.settings.goal+' reality checks today.'),600);}
+/* ---- reality-check cooldown ---- */
+const cdMs=()=>Math.max(0,(S.lastCheckAt||0)+(S.settings.cd||0)*60000-Date.now());
+const fmtCd=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+let cdT=0;
+function cdTick(){const ms=cdMs();document.querySelectorAll('[data-cd]').forEach(e=>{e.textContent=fmtCd(ms);});
+  if(ms<=0){clearInterval(cdT);cdT=0;if(!ov&&!dlg){if(tab==='train'&&rc<0)swapBox();else if(tab==='tonight')render();}toast('You can do another reality check','eye');}}
+function cdStart(){if(cdT||cdMs()<=0)return;cdT=setInterval(cdTick,1000);}
+function cdBlocked(){const ms=cdMs();if(ms<=0)return false;toast('Next reality check in '+fmtCd(ms),'clock');cdStart();return true;}
+const cdBtn=(cls,extra)=>`<button class="${cls} cd" disabled ${extra||''}>${ic('clock')}<span data-cd>${fmtCd(cdMs())}</span></button>`;
+function quickCheck(){if(cdBlocked())return;const k=today();gain(()=>{S.checks[k]=(S.checks[k]||0)+1;S.lastCheckAt=Date.now();},()=>S.checks[k]+(S.checks[k]===1?' check today':' checks today'),'eye');vibe();
+  if(S.checks[k]===S.settings.goal)setTimeout(()=>celebrate('target','Daily goal reached','You hit '+S.settings.goal+' reality checks today.'),600);cdStart();}
 function noRecall(){gain(()=>{S.entries.push({id:'e'+Date.now(),ts:Date.now(),date:today(),noRecall:true,text:'',tags:[],vivid:0,lucid:false});},'Logged "no recall". Streak kept','shield-check');render();}
 
 /* ---------- Journal ---------- */
@@ -674,12 +698,12 @@ function rcHtml(){const k=today(),c=S.checks[k]||0,g=S.settings.goal,n=CHECK_STE
      <div class="step">${esc(CHECK_STEPS[rc])}</div>
      <div class="row"><button class="sec" onclick="rcCancel()">Cancel</button><button class="${last?'ok':''}" onclick="rcNext()">${last?ic('check')+'Done (+2)':'Next'+ic('arrow-right')}</button></div></div>`;}
   const C=276.46,f=Math.min(1,c/g);
-  return `<div class="rchub"><button class="rcring" onclick="rcNext()" aria-label="Start a guided reality check"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" style="stroke-dashoffset:${(C*(1-f)).toFixed(1)}"/></svg><span class="core">${ic('eye')}</span></button>
-    <div class="rcinfo"><div class="muted sm">Today's checks</div><div class="rcnum">${c}<span> / ${g}</span></div><div class="muted sm">${c>=g?'Goal reached!':'Tap the eye for a guided check'}</div></div></div>
-   <div class="row" style="margin-top:16px"><button class="sec" onclick="quickCheck();swapBox()">${ic('check')}Quick check +1</button><button class="sec" onclick="rcNext()">${ic('eye')}Guided +2</button></div>`;}
+  return `<div class="rchub"><button class="rcring ${cdMs()>0?'cooling':''}" onclick="rcNext()" ${cdMs()>0?'disabled':''} aria-label="Start a guided reality check"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" style="stroke-dashoffset:${(C*(1-f)).toFixed(1)}"/></svg><span class="core">${ic('eye')}</span></button>
+    <div class="rcinfo"><div class="muted sm">Today's checks</div><div class="rcnum">${c}<span> / ${g}</span></div><div class="muted sm">${cdMs()>0?'Next check in <b data-cd>'+fmtCd(cdMs())+'</b>':c>=g?'Goal reached!':'Tap the eye for a guided check'}</div></div></div>
+   <div class="row" style="margin-top:16px">${cdMs()>0?cdBtn('sec')+cdBtn('sec'):`<button class="sec" onclick="quickCheck();swapBox()">${ic('check')}Quick check +1</button><button class="sec" onclick="rcNext()">${ic('eye')}Guided +2</button>`}</div>`;}
 function train(){return `<div class="card rcc" id="rcBox">${rcHtml()}</div>
   ${H2('library','Techniques')}${TECH.map((t,i)=>`<div class="card tech" onclick="openSheet('tech',${i})"><div class="tic">${ic(t.i)}</div><div class="tx"><b>${t.n}</b><span class="ttag">${t.tag}</span><div class="muted sm">${t.blurb}</div></div>${ic('chevron-right')}</div>`).join('')}`;}
-function rcNext(){const n=CHECK_STEPS.length;if(rc<0)rc=0;else if(rc===n-1){const k=today();rc=-1;gain(()=>{S.checks[k]=(S.checks[k]||0)+2;},'Deep check complete','eye');vibe();
+function rcNext(){const n=CHECK_STEPS.length;if(rc<0&&cdBlocked())return;if(rc<0)rc=0;else if(rc===n-1){const k=today();rc=-1;gain(()=>{S.checks[k]=(S.checks[k]||0)+2;S.lastCheckAt=Date.now();cdStart();},'Deep check complete','eye');vibe();
     if(S.checks[k]>=S.settings.goal&&S.checks[k]-2<S.settings.goal)setTimeout(()=>celebrate('target','Daily goal reached','You hit '+S.settings.goal+' reality checks today.'),600);}else rc++;
   swapBox();}
 function rcCancel(){rc=-1;swapBox();}
@@ -713,7 +737,9 @@ function settings(){const s=S.settings,off=hasBridge()&&bridge('notificationsEna
    <div class="row"><div><label>From</label>${hourSel('r_s',s.start,0,22)}</div><div><label>Until</label>${hourSel('r_e',s.end,1,24)}</div></div>
    <p class="muted sm" style="margin:0">${hasBridge()?'Notifications have a one-tap "Did it" button that counts the check for you.':'Reminders only work in the Android app.'}</p></div>
   ${sbOn()?`${H2('crown','Community')}<div class="card tap" onclick="go('community')" style="margin-top:0">${ic('crown')}<span class="tx"><b>${AUTH&&AUTH.username?'Signed in as '+esc(AUTH.username):'Join the community'}</b><div class="muted sm">Leaderboards and daily challenges</div></span>${ic('chevron-right')}</div>`:''}
-  ${H2('target','Goals')}<div class="card"><label>Daily reality-check goal</label>${sel('g_goal',[5,8,10,12,15,20,30].map(n=>[n,n+' checks a day']),s.goal,'Daily reality-check goal',v=>{S.settings.goal=+v;save();toast('Goal updated','target');render();})}</div>
+  ${H2('target','Goals')}<div class="card"><label>Daily reality-check goal</label>${sel('g_goal',[5,8,10,12,15,20,30].map(n=>[n,n+' checks a day']),s.goal,'Daily reality-check goal',v=>{S.settings.goal=+v;save();toast('Goal updated','target');render();})}
+   <label style="margin-top:2px">Cooldown between checks</label>${sel('g_cd',[[0,'Off'],[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes'],[30,'30 minutes']],s.cd,'Cooldown between checks',v=>{S.settings.cd=+v;save();toast(+v?'Cooldown: '+v+' minutes':'Cooldown off','clock');render();})}
+   <p class="muted sm" style="margin:0">Spacing checks out makes them real questions, not button taps.</p></div>
   ${H2('cloud','Backup')}<div class="card"><p class="muted" style="margin-top:0">${S.lastBackup?'Last backup: '+(Math.floor((Date.now()-S.lastBackup)/864e5)||'less than 1')+' day(s) ago.':'No backup yet. Your dreams are stored only on this phone.'}</p>
    <button class="block" onclick="backupDrive()">${ic('cloud-upload')}Back up to Google Drive</button>
    <button class="sec block" style="margin-top:10px" onclick="restoreDrive()">${ic('cloud-download')}Restore from a backup</button>
@@ -832,7 +858,7 @@ async function loadChallenge(){const day=today(),r=await rpc('daily_challenge',{
   if(r.ok&&Array.isArray(r.data)&&r.data[0]){const d=r.data[0];chal={day,kind:d.kind,title:d.title,target:d.target,completed:d.completed,done:!!d.done};
     if(chal.done&&!S.chalDone[day]){S.chalDone[day]=true;save();}return true;}
   return false;}
-async function maybeComplete(){if(!AUTH||!AUTH.username)return;if(!chal||chal.day!==today())await loadChallenge();if(!chal||chal.done)return;
+async function maybeComplete(){if(!AUTH||!AUTH.username)return;if(!chal||chal.day!==today()){await loadChallenge();if(tab==='tonight'&&!ov)render();}if(!chal||chal.done)return;
   const[a,t]=chalProgress(chal);if(a<t)return;const r=await rpc('complete_challenge',{p_day:chal.day});
   if(r.ok){chal.done=true;chal.completed=(r.data&&r.data.completed)||chal.completed+1;const first=!S.chalDone[chal.day];S.chalDone[chal.day]=true;save();
     if(first){floatXP('+15 XP');celebrate('target','Daily challenge complete','+15 XP. '+chal.completed+' dreamers finished it today.');}if(tab==='tonight'||tab==='community')render();}}
@@ -848,9 +874,12 @@ async function commEnter(force){if(!sbOn()||!AUTH)return;if(!AUTH.username)await
   await maybeComplete();loadBoard(CM.kind,force);}
 function setKind(k){CM.kind=k;swapView();loadBoard(k,false);}
 function communityCard(){if(!sbOn())return '';
-  if(!AUTH||!AUTH.username)return `<div class="card tap" onclick="go('community')" style="margin:12px 0">${ic('crown')}<span class="tx"><b>Join the community</b><div class="muted sm">Daily challenges and leaderboards</div></span>${ic('chevron-right')}</div>`;
-  if(!chal||chal.day!==today())return `<div class="card tap" onclick="go('community')" style="margin:12px 0">${ic('crown')}<span class="tx"><b>Daily challenge</b><div class="muted sm">Tap to see today's challenge</div></span>${ic('chevron-right')}</div>`;
-  const[a,t]=chalProgress(chal);return `<div class="card tap" onclick="go('community')" style="margin:12px 0"><span class="box ${chal.done?'on':''}">${ic('check')}</span><span class="tx"><b>Daily challenge</b><div class="muted sm">${esc(chal.title)}${chal.done?' · done':' · '+a+'/'+t}</div></span>${ic('chevron-right')}</div>`;}
+  const signed=AUTH&&AUTH.username;
+  const head=`<div class="cmtop"><div class="cmbadge">${ic('crown')}</div><div class="tx"><b>Community</b><div class="muted sm">${signed?'Signed in as '+esc(AUTH.username):'Leaderboards and daily challenges'}</div></div>${ic('chevron-right')}</div>`;
+  if(!signed)return `<div class="card cmcard" onclick="go('community')">${head}<div class="cmjoin">Join the community</div></div>`;
+  if(!chal||chal.day!==today())return `<div class="card cmcard" onclick="go('community')">${head}<div class="cmsub"><span class="box">${ic('target')}</span><span class="tx"><b>Daily challenge</b><div class="muted sm">Tap to see today's challenge</div></span></div></div>`;
+  const[a,t]=chalProgress(chal);
+  return `<div class="card cmcard" onclick="go('community')">${head}<div class="cmsub"><span class="box ${chal.done?'on':''}">${ic('check')}</span><span class="tx"><b>${esc(chal.title)}</b><div class="muted sm">${chal.done?'Done today':'Today\'s challenge · '+a+'/'+t} · ${chal.completed} finished</div><div class="pbar" style="margin-top:6px"><i style="width:${Math.min(100,a/t*100)}%"></i></div></span></div></div>`;}
 function community(){
   if(!sbOn())return `<div class="card empty">${ic('crown')}<b>Community is not set up yet</b></div>`;
   const top=`<div class="topbar" style="padding:0 0 4px"><button class="sec icon" onclick="go('tonight')" aria-label="Back">${ic('chevron-left')}</button><h1 style="font-size:22px;margin:0 0 0 6px">Community</h1></div>`;
