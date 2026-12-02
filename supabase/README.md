@@ -1,8 +1,9 @@
 # Lucid Nights community backend (Supabase)
 
 Accounts, weekly leaderboards and a shared daily challenge. Everything is optional:
-the app hides all community features until a project URL and key are set in
-`lucid/index.html` (`const SB={url:'',key:''}`).
+the app hides all community features unless the `SUPABASE_URL` and `SUPABASE_KEY`
+repository secrets are set (they are inserted at build time by
+`.github/scripts/inject_supabase.py`, which also refuses a secret/service_role key).
 
 ## One-time setup (works fine from a phone browser)
 1. Create a free project at supabase.com (name it anything, pick the closest region).
@@ -13,7 +14,10 @@ the app hides all community features until a project URL and key are set in
    sign-ups will fail after a few emails an hour).
 4. Open **Project Settings > API** and copy the **Project URL** and the **public key**
    (`sb_publishable_...` or the legacy `anon` key).
-5. Put them in `lucid/index.html` and in `.github/workflows/supabase-keepalive.yml`.
+5. In GitHub open the repo > **Settings > Secrets and variables > Actions > New repository secret**
+   and add two secrets: `SUPABASE_URL` (the project URL) and `SUPABASE_KEY` (the public key).
+   The build inserts them into the app, so they are never stored in the source code.
+   If they are missing, the app is built with all community features hidden.
 
 **Never use or share the `service_role` / secret key.** The public key is meant to be
 embedded in apps; the database rules in `schema.sql` are what protect your data.

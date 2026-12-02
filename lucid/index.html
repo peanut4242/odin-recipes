@@ -383,9 +383,9 @@ const hourLabel=h=>h===24?'12 AM (end of day)':(h%12||12)+(h<12?' AM':' PM');
 const vibe=()=>{try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}};
 
 /* ---------- community server (Supabase). Leave empty to hide all community features ---------- */
-const SB={url:'',key:''};
+const SB={url:'__SUPABASE_URL__',key:'__SUPABASE_KEY__'};  // placeholders: real values are inserted at build time from GitHub secrets
 try{const o=JSON.parse(localStorage.getItem('ld_dev_sb')||'null');if(o&&o.url)Object.assign(SB,o);}catch(e){}
-const sbOn=()=>!!(SB.url&&SB.key);
+const sbOn=()=>!!(SB.url&&SB.key&&!/^__/.test(SB.url)&&!/^__/.test(SB.key));
 let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('ld_auth')||'null');}catch(e){}
 
 const DEF={rem:false,per:8,start:9,end:21,wbtb:5,goal:10,wbtbAt:0};

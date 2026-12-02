@@ -20,6 +20,11 @@ jobs:
       - name: Build Odin Recipes APK
         working-directory: android
         run: gradle assembleDebug --no-daemon
+      - name: Insert community server settings (kept out of the source code)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 .github/scripts/inject_supabase.py
       - name: Build Lucid Nights APK
         working-directory: lucid-android
         run: gradle assembleDebug --no-daemon

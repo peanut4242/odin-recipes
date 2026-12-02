@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
 
 env:
-  SUPABASE_URL: ""   # e.g. https://abcdxyz.supabase.co  (filled in when the project exists)
-  SUPABASE_KEY: ""   # the public publishable/anon key (safe to commit; never the service_role key)
+  SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+  SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
 
 jobs:
   ping:
