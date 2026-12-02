@@ -333,6 +333,23 @@ img,svg{-webkit-user-drag:none;user-drag:none}
 @keyframes dlgin{from{opacity:0;transform:scale(.86) translateY(12px)}to{opacity:1;transform:none}}
 .dialog h3{margin:0 0 4px;font-size:22px;font-style:italic;display:flex;gap:10px;align-items:center}.dialog h3 .ic{color:#c8643b}
 .selbtn.open{border-color:#c8643b}.selbtn.open .ic{transform:rotate(180deg)}
+/* ===== v8: community ===== */
+.seg{display:flex;background:#e7dcc3;border-radius:14px;padding:4px;gap:4px;margin:2px 0 12px}
+.seg button{flex:1;min-height:42px;background:none;color:var(--ink2);box-shadow:none;border-radius:11px;font-size:15px;font-weight:600;padding:0 4px}
+.seg button.on{background:#c8643b;color:#fff8ea;box-shadow:0 2px 0 #8a3f22}
+.lbrow{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);animation:rise .4s backwards;animation-delay:calc(var(--r,0)*35ms)}
+.lbrow:last-child{border:0}.lbrow.me{background:#f7e3d6;border-radius:12px;border-color:transparent;padding-left:10px;padding-right:10px;margin:2px -4px}
+.lbrow .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .sc{font-weight:700;color:#c8643b;font-variant-numeric:tabular-nums}
+.pos{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:#e7dcc3;color:var(--ink2);flex:none}
+.pos.p1{background:linear-gradient(135deg,#f6d36a,#d9a02f);color:#4a3205}.pos.p2{background:linear-gradient(135deg,#e6e8ea,#aab1b8);color:#2c3238}.pos.p3{background:linear-gradient(135deg,#e6b58a,#b8743d);color:#3d2108}
+.lbrow .flag{min-height:36px;width:36px;padding:0;background:none;box-shadow:none;color:#b9a984;font-size:17px}
+.skel{height:46px;border-radius:12px;margin:8px 0;background:linear-gradient(90deg,#eadfc7 25%,#f6eedc 50%,#eadfc7 75%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.chal{display:flex;gap:14px;align-items:center}.chal .tic{background:#f1ddcf}
+.chal.done .tic{background:#7f9a6b;color:#fff8ea}
+.formerr{color:#a3361b;font-size:15px;margin:0 0 10px;min-height:0}.formok{color:#4a6339;font-size:15px;margin:0 0 10px}
+.cmhero{text-align:center;padding:22px 16px}.cmhero .hi2{width:72px;height:72px;border-radius:22px;background:#c8643b;color:#fff8ea;display:grid;place-items:center;font-size:36px;margin:0 auto 12px;box-shadow:0 5px 0 #8a3f22}
 </style>
 </head>
 <body>
@@ -365,12 +382,18 @@ const bridge=(fn,...a)=>{try{return hasBridge()&&Android[fn]?Android[fn](...a):u
 const hourLabel=h=>h===24?'12 AM (end of day)':(h%12||12)+(h<12?' AM':' PM');
 const vibe=()=>{try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}};
 
+/* ---------- community server (Supabase). Leave empty to hide all community features ---------- */
+const SB={url:'',key:''};
+try{const o=JSON.parse(localStorage.getItem('ld_dev_sb')||'null');if(o&&o.url)Object.assign(SB,o);}catch(e){}
+const sbOn=()=>!!(SB.url&&SB.key);
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('ld_auth')||'null');}catch(e){}
+
 const DEF={rem:false,per:8,start:9,end:21,wbtb:5,goal:10,wbtbAt:0};
 let S,_st=null;
 function load(){_st=null;let r=null;try{r=JSON.parse(localStorage.getItem('ld_v1'))}catch(e){}
-  S=Object.assign({entries:[],checks:{},prep:{},read:{},seen:[],settings:{},onboarded:false,lastBackup:0},r||{});
+  S=Object.assign({entries:[],checks:{},prep:{},read:{},chalDone:{},seen:[],settings:{},onboarded:false,lastBackup:0},r||{});
   S.settings=Object.assign({},DEF,S.settings);if(S.entries.length&&!S.onboarded)S.onboarded=true;}
-function save(){_st=null;try{localStorage.setItem('ld_v1',JSON.stringify(S))}catch(e){}}
+function save(){_st=null;try{localStorage.setItem('ld_v1',JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon();}
 load();
 
 /* ---------- derived stats ---------- */
@@ -405,6 +428,7 @@ function computeStats(){
   const checksTotal=Object.values(S.checks).reduce((a,b)=>a+b,0);
   let xp=S.entries.reduce((a,e)=>a+(e.noRecall?3:10+Math.min(15,Math.floor(words(e.text)/20))+(e.lucid?50:0)),0);
   const keys=new Set([...Object.keys(S.checks),...Object.keys(S.prep),...Object.keys(S.read),...S.entries.map(e=>e.date)]);
+  xp+=Object.keys(S.chalDone||{}).length*15;
   let intents=0;
   keys.forEach(d=>{xp+=Math.min(S.checks[d]||0,20);if(S.prep[d]&&S.prep[d].intent){xp+=5;intents++;}
     const done=questsFor(d).filter(q=>questDone(q,d)).length;xp+=done*10+(done===3?20:0);});
@@ -453,7 +477,7 @@ function header(){const s=stats();
   $('#lvlNum').textContent=s.lvl;$('#gear').innerHTML=ic('settings');
   $('#ringFg').style.strokeDashoffset=119.4*(1-Math.min(1,(s.xp-s.base)/(s.next-s.base)));}
 let tab='tonight';
-const ORDER=['tonight','journal','train','progress','settings'];
+const ORDER=['tonight','journal','train','progress','settings','community'];
 function buildNav(){$('#nav').innerHTML='<i class="navpill" id="pill"></i>'+[['tonight','moon','Tonight'],['journal','book-open','Journal'],['capture','plus','Log'],['train','target','Train'],['progress','trending-up','Progress']]
     .map(([k,i,l])=>k==='capture'?`<button class="fab" onclick="openCap()" aria-label="Log a dream">${ic(i)}</button>`:`<button data-tab="${k}" onclick="go('${k}')">${ic(i)}${l}</button>`).join('');}
 function updateNav(){if(!$('#nav').offsetWidth){setTimeout(updateNav,120);return;}let act=null;document.querySelectorAll('#nav button[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)act=b;});
@@ -468,14 +492,15 @@ const FRESH=new Set();
 let tap={x:195,y:600};document.addEventListener('pointerdown',e=>{tap={x:e.clientX,y:e.clientY};},true);
 function floatXP(txt){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.createElement('div');setTimeout(()=>d.remove(),1400);d.className='fx';d.textContent=txt;d.style.left=Math.max(10,Math.min(innerWidth-90,tap.x-24))+'px';d.style.top=Math.max(60,tap.y-40)+'px';document.body.appendChild(d);d.addEventListener('animationend',()=>d.remove());}
 function render(anim,dir){_st=null;header();updateNav();
-  const v=$('#view');v.innerHTML=({tonight,journal,train,progress,settings})[tab]();
+  const v=$('#view');v.innerHTML=({tonight,journal,train,progress,settings,community})[tab]();
   v.className=anim?('anim '+(dir||'')):'';FRESH.clear();
-  if(anim){stagger(v);animateNumbers(v);}}
+  if(anim){stagger(v);animateNumbers(v);}
+  if(tab==='community')commEnter();}
 function go(t,keep){if(t===tab&&!ov&&!keep){window.scrollTo({top:0,behavior:'smooth'});return;}
   if(ov)closeOv(true);if(t==='journal')shown=50;
   const dir=ORDER.indexOf(t)>=ORDER.indexOf(tab)?'fwd':'back';tab=t;if(!keep)tagFilter='';
   render(true,dir);window.scrollTo(0,0);}
-function routeTo(t){if(t==='capture'){go('tonight');openCap();}else if(['tonight','journal','train','progress','settings'].includes(t))go(t);}
+function routeTo(t){if(t==='capture'){go('tonight');openCap();}else if(['tonight','journal','train','progress','settings','community'].includes(t))go(t);}
 const H2=(i,t)=>`<h2>${ic(i)}${t}</h2>`;
 function topSigns(n=5){const c={};real().forEach(e=>(e.tags||[]).forEach(t=>c[t]=(c[t]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n);}
 function syncNative(){bridge('setTopSigns',topSigns(3).map(x=>x[0]).join(','));}
@@ -511,6 +536,7 @@ function tonight(){
     <div class="week">${wk.join('')}</div>
     ${s.sk.freezes?`<div class="freeze">${ic('snowflake')}${s.sk.freezes} streak freeze${s.sk.freezes>1?'s':''} ready</div>`:''}</div>
   <div class="card rc" style="padding:14px 16px"><div class="row" style="align-items:center"><div style="text-align:left"><b>Reality checks</b><div class="muted">${checks} of ${goal} today</div><div class="pbar" style="margin-top:6px"><i style="width:${Math.min(100,checks/goal*100)}%"></i></div></div><button class="ok" style="flex:none" onclick="quickCheck();render()">${ic('eye')}Check now</button></div></div>
+  ${communityCard()}
   ${H2('list-checks',`Daily quests <span style="margin-left:auto;text-transform:none;letter-spacing:0">${qd}/3${qd===3?' · +20 bonus':''}</span>`)}
   <div class="card" style="padding:6px 16px">${qs.map(q=>{const d=questDone(q,k);return `<div class="q ${d?'done':''}" onclick="${d?'':`QDEF.${q}.go()`}"><span class="box ${d?'on':''} ${FRESH.has('q:'+q)?'fresh':''}">${ic('check')}</span><span class="tx">${QDEF[q].t}</span><span class="xp">+10 XP</span></div>`}).join('')}</div>
   ${H2('bed-double',"Tonight's plan")}
@@ -673,6 +699,7 @@ function progress(){const s=stats(),t=today(),r=real();
    <div class="stat">${ic('sparkles')}<b data-n="${rate}" data-s="%">${rate}%</b><span>lucid rate</span></div><div class="stat">${ic('brain')}<b data-n="${Math.round(s.rec/30*100)}" data-s="%">${Math.round(s.rec/30*100)}%</b><span>recall, last 30 days</span></div></div>
   ${H2('calendar-days','Last 8 weeks')}<div class="card"><div class="heat">${cells}</div><div class="muted sm" style="margin-top:10px">Teal: lucid · Purple: dream · Faint: no recall · Oldest to newest</div></div>
   ${H2('eye','Your dream signs')}<div class="card">${topSigns(12).map(([t,c])=>`<button class="chip" data-t="${esc(t)}" onclick="tagFilter=this.dataset.t;go('journal',true)">${esc(t)} ×${c}</button>`).join('')||'<span class="muted">Tag dreams with signs to discover patterns. They become your lucid triggers. Tap one to see those dreams.</span>'}</div>
+  ${sbOn()?`<button class="sec block" style="margin-top:12px" onclick="go('community')">${ic('crown')}Leaderboards and daily challenge</button>`:''}
   ${H2('award','Badges')}<div class="badges">${BADGES.map(b=>{const[a,tg]=b.p(s),ok=a>=tg;return `<div class="badge ${ok?'':'lock'}"><div class="bi">${ic(ok?b.i:'lock')}</div>${b.n}<small>${ok?'Unlocked':Math.min(a,tg)+' / '+tg}</small></div>`}).join('')}</div>`;}
 
 /* ---------- Settings ---------- */
@@ -685,6 +712,7 @@ function settings(){const s=S.settings,off=hasBridge()&&bridge('notificationsEna
    <div class="row"><div><label>Per day</label>${sel('r_per',[4,6,8,10,12,15,20].map(n=>[n,n+' a day']),s.per,'Reminders per day',()=>applyRem())}</div></div>
    <div class="row"><div><label>From</label>${hourSel('r_s',s.start,0,22)}</div><div><label>Until</label>${hourSel('r_e',s.end,1,24)}</div></div>
    <p class="muted sm" style="margin:0">${hasBridge()?'Notifications have a one-tap "Did it" button that counts the check for you.':'Reminders only work in the Android app.'}</p></div>
+  ${sbOn()?`${H2('crown','Community')}<div class="card tap" onclick="go('community')" style="margin-top:0">${ic('crown')}<span class="tx"><b>${AUTH&&AUTH.username?'Signed in as '+esc(AUTH.username):'Join the community'}</b><div class="muted sm">Leaderboards and daily challenges</div></span>${ic('chevron-right')}</div>`:''}
   ${H2('target','Goals')}<div class="card"><label>Daily reality-check goal</label>${sel('g_goal',[5,8,10,12,15,20,30].map(n=>[n,n+' checks a day']),s.goal,'Daily reality-check goal',v=>{S.settings.goal=+v;save();toast('Goal updated','target');render();})}</div>
   ${H2('cloud','Backup')}<div class="card"><p class="muted" style="margin-top:0">${S.lastBackup?'Last backup: '+(Math.floor((Date.now()-S.lastBackup)/864e5)||'less than 1')+' day(s) ago.':'No backup yet. Your dreams are stored only on this phone.'}</p>
    <button class="block" onclick="backupDrive()">${ic('cloud-upload')}Back up to Google Drive</button>
@@ -740,6 +768,118 @@ function onbNext(){if(onbBusy)return;onbBusy=1;setTimeout(()=>{onbBusy=0;},450);
   if(onb<2){onb++;onbShow(onb,'fwd');}else onbDone();}
 function onbDone(){S.onboarded=true;save();closeOv();if(!hasBridge()||bridge('notificationsEnabled'))toast('You\'re all set. Sweet dreams!','moon');}
 
+/* ---------- Community (Supabase) ---------- */
+let hid=0;const pend={};
+window.__httpDone=(id,status,body)=>{const f=pend[id];if(f){delete pend[id];f(status,body);}};
+function rawHttp(method,path,headers,body){
+  return new Promise(res=>{
+    const fin=(status,text)=>{let json=null;try{json=text?JSON.parse(text):null;}catch(e){}res({status,json,text});};
+    const url=SB.url.replace(/\/$/,'')+path;
+    if(hasBridge()&&Android.http){
+      const id='h'+(++hid),to=setTimeout(()=>{delete pend[id];fin(0,'timeout');},22000);
+      pend[id]=(s,t)=>{clearTimeout(to);fin(s,t);};
+      try{Android.http(id,method,url,JSON.stringify(headers),body||'');}catch(e){clearTimeout(to);delete pend[id];fin(0,String(e));}
+    }else{
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
+      fetch(url,{method,headers,body:body||undefined,signal:ac.signal}).then(async r=>{clearTimeout(to);fin(r.status,await r.text());}).catch(e=>{clearTimeout(to);fin(0,String(e));});
+    }});}
+function sbFetch(method,path,body,useToken){const h={apikey:SB.key,'Content-Type':'application/json'};if(useToken&&AUTH)h.Authorization='Bearer '+AUTH.access_token;return rawHttp(method,path,h,body?JSON.stringify(body):'');}
+function setSession(j,prev){AUTH={access_token:j.access_token,refresh_token:j.refresh_token||(prev&&prev.refresh_token),expires_at:Date.now()+((j.expires_in||3600)*1000),
+  email:(j.user&&j.user.email)||(prev&&prev.email)||'',uid:(j.user&&j.user.id)||(prev&&prev.uid)||'',username:(prev&&prev.username)||''};saveAuth();}
+function saveAuth(){try{if(AUTH)localStorage.setItem('ld_auth',JSON.stringify(AUTH));else localStorage.removeItem('ld_auth');}catch(e){}}
+function signOutLocal(){AUTH=null;saveAuth();chal=null;CM.lb={};lastSent='';}
+let refreshing=null;
+function refreshToken(){if(refreshing)return refreshing;refreshing=(async()=>{try{if(!AUTH||!AUTH.refresh_token)return false;
+  const r=await sbFetch('POST','/auth/v1/token?grant_type=refresh_token',{refresh_token:AUTH.refresh_token},false);
+  if(r.status===200&&r.json&&r.json.access_token){setSession(r.json,AUTH);return true;}
+  if(r.status>=400&&r.status<500)signOutLocal();return false;}finally{refreshing=null;}})();return refreshing;}
+async function rpc(fn,args){if(!sbOn()||!AUTH)return{err:'not_signed_in'};
+  if(AUTH.expires_at-Date.now()<60000)await refreshToken();if(!AUTH)return{err:'not_signed_in'};
+  let r=await sbFetch('POST','/rest/v1/rpc/'+fn,args||{},true);
+  if(r.status===401&&await refreshToken())r=await sbFetch('POST','/rest/v1/rpc/'+fn,args||{},true);
+  if(r.status===0)return{offline:true};
+  if(r.status>=200&&r.status<300)return{ok:true,data:r.json};
+  return{err:(r.json&&(r.json.message||r.json.msg||r.json.error_description))||('http_'+r.status),status:r.status};}
+const ERRS={username_taken:'That username is taken.',bad_username:'Use 3 to 20 letters, numbers or underscores.',blocked_username:'That username is not allowed.',not_signed_in:'Please sign in again.',rate_limited:'Too many reports today.',
+  'Invalid login credentials':'Wrong email or password.',invalid_credentials:'Wrong email or password.',user_already_exists:'That email already has an account. Try signing in.',weak_password:'Choose a longer password (at least 6 characters).',over_email_send_rate_limit:'Too many emails sent. Try again in a while.'};
+const errText=e=>{if(!e)return 'Something went wrong.';const k=Object.keys(ERRS).find(x=>String(e).includes(x));return k?ERRS[k]:String(e).slice(0,140);};
+
+const CM={f:{email:'',pw:'',user:''},mode:'signin',kind:'weekly_xp',lb:{},busy:false,msg:'',ok:'',ts:0};let chal=null,lastSent='',syncT=0,syncing=false;
+function swapView(){if(tab!=='community')return;const v=$('#view');v.classList.remove('anim');v.innerHTML=community();}
+function keepForm(){const g=id=>{const e=$(id);return e?e.value:null;};const e=g('#a_email'),p=g('#a_pw'),u=g('#a_user');if(e!==null)CM.f.email=e;if(p!==null)CM.f.pw=p;if(u!==null)CM.f.user=u;}
+async function authSubmit(){if(CM.busy)return;keepForm();const email=(CM.f.email||'').trim(),pw=CM.f.pw||'',un=CM.mode==='signup'?(CM.f.user||'').trim():'';
+  if(!/^\S+@\S+\.\S+$/.test(email)){CM.msg='Enter a valid email address.';CM.ok='';return swapView();}
+  if(pw.length<6){CM.msg='Password must be at least 6 characters.';CM.ok='';return swapView();}
+  if(CM.mode==='signup'&&!/^[A-Za-z0-9_]{3,20}$/.test(un)){CM.msg='Username: 3 to 20 letters, numbers or underscores.';CM.ok='';return swapView();}
+  CM.busy=true;CM.msg='';CM.ok='';swapView();
+  const r=CM.mode==='signup'?await sbFetch('POST','/auth/v1/signup',{email,password:pw},false):await sbFetch('POST','/auth/v1/token?grant_type=password',{email,password:pw},false);
+  if(r.status===0){CM.busy=false;CM.msg='No internet connection.';return swapView();}
+  if(!(r.status>=200&&r.status<300)||!r.json){CM.busy=false;CM.msg=errText(r.json&&(r.json.error_code||r.json.msg||r.json.error_description||r.json.message));return swapView();}
+  if(!r.json.access_token){CM.busy=false;CM.ok='Account created. Check your email to confirm it, then sign in.';CM.mode='signin';return swapView();}
+  setSession(r.json,null);CM.f.pw='';
+  if(CM.mode==='signup'){const u=await rpc('set_username',{p_name:un});if(u.ok){AUTH.username=un;saveAuth();}else if(u.err){CM.msg=errText(u.err);}}
+  else await fetchProfile();
+  CM.busy=false;toast(AUTH&&AUTH.username?'Welcome, '+AUTH.username:'Signed in','crown');lastSent='';syncSoon(true);swapView();commEnter(true);}
+async function fetchProfile(){const r=await sbFetch('GET','/rest/v1/profiles?select=username',null,true);if(r.status===200&&Array.isArray(r.json)&&r.json[0]){AUTH.username=r.json[0].username;saveAuth();}}
+async function pickUsername(){keepForm();const un=(CM.f.user||'').trim();if(!/^[A-Za-z0-9_]{3,20}$/.test(un)){CM.msg='Username: 3 to 20 letters, numbers or underscores.';return swapView();}
+  CM.busy=true;swapView();const u=await rpc('set_username',{p_name:un});CM.busy=false;if(u.ok){AUTH.username=un;saveAuth();CM.msg='';syncSoon(true);}else CM.msg=u.offline?'No internet connection.':errText(u.err);swapView();commEnter(true);}
+function signOut(){if(AUTH)sbFetch('POST','/auth/v1/logout',null,true);signOutLocal();toast('Signed out','crown');CM.msg='';render();}
+function askDelete(){openConfirm('Delete your account?','This removes your username, leaderboard stats and challenge history from the server. Your dreams stay on this phone.','Delete account',true,async()=>{const r=await rpc('delete_my_account');if(r.ok){signOutLocal();toast('Account deleted','trash-2');render();}else toast(r.offline?'No internet connection':'Could not delete. Try again.','x');});}
+function askReport(name){openConfirm('Report '+name+'?','We will review this username. You can report up to 5 times a day.','Report',true,async()=>{const r=await rpc('report_user',{p_username:name,p_reason:'username'});toast(r.ok?'Thanks, reported':r.offline?'No internet connection':errText(r.err),r.ok?'check':'x');});}
+function chalProgress(c){const k=today();switch(c.kind){case 'checks':return[Math.min(S.checks[k]||0,c.target),c.target];case 'log':return[S.entries.some(e=>e.date===k)?1:0,1];
+  case 'intent':return[S.prep[k]&&S.prep[k].intent?1:0,1];case 'tag':return[S.entries.some(e=>e.date===k&&(e.tags||[]).length)?1:0,1];case 'read':return[S.read[k]?1:0,1];}return[0,1];}
+async function loadChallenge(){const day=today(),r=await rpc('daily_challenge',{p_day:day});
+  if(r.ok&&Array.isArray(r.data)&&r.data[0]){const d=r.data[0];chal={day,kind:d.kind,title:d.title,target:d.target,completed:d.completed,done:!!d.done};
+    if(chal.done&&!S.chalDone[day]){S.chalDone[day]=true;save();}return true;}
+  return false;}
+async function maybeComplete(){if(!AUTH||!AUTH.username)return;if(!chal||chal.day!==today())await loadChallenge();if(!chal||chal.done)return;
+  const[a,t]=chalProgress(chal);if(a<t)return;const r=await rpc('complete_challenge',{p_day:chal.day});
+  if(r.ok){chal.done=true;chal.completed=(r.data&&r.data.completed)||chal.completed+1;const first=!S.chalDone[chal.day];S.chalDone[chal.day]=true;save();
+    if(first){floatXP('+15 XP');celebrate('target','Daily challenge complete','+15 XP. '+chal.completed+' dreamers finished it today.');}if(tab==='tonight'||tab==='community')render();}}
+function syncSoon(now){if(!sbOn()||!AUTH||!AUTH.username)return;clearTimeout(syncT);syncT=setTimeout(syncNow,now?300:4000);}
+async function syncNow(){if(syncing||!sbOn()||!AUTH||!AUTH.username)return;syncing=true;try{const s=stats(),args={p_xp:s.xp,p_streak:s.sk.cur,p_best:s.sk.best,p_lucid:s.lucid,p_dreams:s.n,p_checks:s.checksTotal},sig=JSON.stringify(args);
+  if(sig!==lastSent){const r=await rpc('submit_stats',args);if(r.ok)lastSent=sig;}
+  await maybeComplete();}catch(e){}finally{syncing=false;}}
+async function loadBoard(kind,force){const b=CM.lb[kind]||(CM.lb[kind]={});if(b.loading||(!force&&b.ts&&Date.now()-b.ts<20000))return;b.loading=true;b.err='';if(tab==='community')swapView();
+  const r=await rpc('leaderboard',{p_kind:kind,p_limit:20});b.loading=false;
+  if(r.ok&&Array.isArray(r.data)){b.rows=r.data;b.ts=Date.now();}else b.err=r.offline?'You are offline.':errText(r.err);if(tab==='community')swapView();}
+async function commEnter(force){if(!sbOn()||!AUTH)return;if(!AUTH.username)await fetchProfile();if(!AUTH.username){swapView();return;}
+  if(force||!chal||chal.day!==today()){await loadChallenge();if(tab==='community')swapView();}
+  await maybeComplete();loadBoard(CM.kind,force);}
+function setKind(k){CM.kind=k;swapView();loadBoard(k,false);}
+function communityCard(){if(!sbOn())return '';
+  if(!AUTH||!AUTH.username)return `<div class="card tap" onclick="go('community')" style="margin:12px 0">${ic('crown')}<span class="tx"><b>Join the community</b><div class="muted sm">Daily challenges and leaderboards</div></span>${ic('chevron-right')}</div>`;
+  if(!chal||chal.day!==today())return `<div class="card tap" onclick="go('community')" style="margin:12px 0">${ic('crown')}<span class="tx"><b>Daily challenge</b><div class="muted sm">Tap to see today's challenge</div></span>${ic('chevron-right')}</div>`;
+  const[a,t]=chalProgress(chal);return `<div class="card tap" onclick="go('community')" style="margin:12px 0"><span class="box ${chal.done?'on':''}">${ic('check')}</span><span class="tx"><b>Daily challenge</b><div class="muted sm">${esc(chal.title)}${chal.done?' · done':' · '+a+'/'+t}</div></span>${ic('chevron-right')}</div>`;}
+function community(){
+  if(!sbOn())return `<div class="card empty">${ic('crown')}<b>Community is not set up yet</b></div>`;
+  const top=`<div class="topbar" style="padding:0 0 4px"><button class="sec icon" onclick="go('tonight')" aria-label="Back">${ic('chevron-left')}</button><h1 style="font-size:22px;margin:0 0 0 6px">Community</h1></div>`;
+  if(!AUTH){const up=CM.mode==='signup';
+    return top+`<div class="card cmhero"><div class="hi2">${ic('crown')}</div><b style="font-size:22px">Join the community</b><p class="muted" style="margin:6px 0 0">Compete on weekly leaderboards and complete a shared daily challenge.</p></div>
+    <div class="card"><div class="seg"><button class="${up?'':'on'}" onclick="keepForm();CM.mode='signin';CM.msg='';CM.ok='';swapView()">Sign in</button><button class="${up?'on':''}" onclick="keepForm();CM.mode='signup';CM.msg='';CM.ok='';swapView()">Create account</button></div>
+     <label>Email</label><input id="a_email" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(CM.f.email)}">
+     <label>Password</label><input id="a_pw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="At least 6 characters" value="${esc(CM.f.pw)}">
+     ${up?`<label>Public username</label><input id="a_user" autocomplete="off" autocapitalize="off" maxlength="20" placeholder="e.g. NightOwl_42" value="${esc(CM.f.user)}">`:''}
+     ${CM.msg?`<p class="formerr">${esc(CM.msg)}</p>`:''}${CM.ok?`<p class="formok">${esc(CM.ok)}</p>`:''}
+     <button class="block" onclick="authSubmit()" ${CM.busy?'disabled':''}>${ic('crown')}${CM.busy?'Please wait…':up?'Create account':'Sign in'}</button></div>
+    <p class="sm" style="padding:0 6px;color:#d6c9ae">${ic('shield-check')} Only your username and a few numbers (XP, streak, lucid dreams) are shared. <b>Your dream text never leaves your phone.</b></p>`;}
+  if(!AUTH.username)return top+`<div class="card"><b style="font-size:19px">Choose a username</b><p class="muted">This is the only name other people will see.</p>
+    <input id="a_user" autocomplete="off" autocapitalize="off" maxlength="20" placeholder="e.g. NightOwl_42">${CM.msg?`<p class="formerr">${esc(CM.msg)}</p>`:''}
+    <button class="block" onclick="pickUsername()" ${CM.busy?'disabled':''}>${ic('check')}Continue</button><button class="link block" onclick="signOut()">Sign out</button></div>`;
+  const kinds=[['weekly_xp','Weekly XP'],['weekly_lucid','Lucid'],['streak','Streak']],b=CM.lb[CM.kind]||{},unit={weekly_xp:'XP',weekly_lucid:'lucid',streak:'days'}[CM.kind];
+  let cc='';if(chal&&chal.day===today()){const[a,t]=chalProgress(chal);
+    cc=`<div class="card chal ${chal.done?'done':''}"><div class="tic">${ic(chal.done?'check':'target')}</div><div style="flex:1;min-width:0"><div class="muted sm">TODAY'S CHALLENGE</div><b style="font-size:18px">${esc(chal.title)}</b>
+      <div class="pbar"><i style="width:${Math.min(100,a/t*100)}%"></i></div><div class="muted sm" style="margin-top:6px">${chal.done?'Complete! ':a+' of '+t+'. '}${chal.completed} ${chal.completed===1?'dreamer has':'dreamers have'} finished today.</div></div></div>`;}
+  else cc=`<div class="card"><div class="skel"></div></div>`;
+  const rows=b.loading&&!b.rows?`<div class="skel"></div><div class="skel"></div><div class="skel"></div>`:
+    b.err&&!b.rows?`<p class="muted" style="text-align:center;margin:14px 0">${esc(b.err)}</p>`:
+    (b.rows&&b.rows.length)?b.rows.map((r,i)=>`<div class="lbrow ${r.me?'me':''}" style="--r:${Math.min(i,10)}"><span class="pos ${r.pos<=3?'p'+r.pos:''}">${r.pos}</span><span class="nm">${esc(r.uname)}${r.me?' (you)':''}</span><span class="sc">${r.score} ${unit}</span>${r.me?'':`<button class="flag" data-n="${esc(r.uname)}" onclick="askReport(this.dataset.n)" aria-label="Report">${ic('flag')}</button>`}</div>`).join(''):
+    `<p class="muted" style="text-align:center;margin:14px 0">No one is on this board yet. Be the first!</p>`;
+  return top+`<p style="margin:4px 2px 0;color:#d6c9ae">Signed in as <b>${esc(AUTH.username)}</b></p>${cc}
+    ${H2('crown','Leaderboard')}<div class="card"><div class="seg">${kinds.map(([k,l])=>`<button class="${CM.kind===k?'on':''}" onclick="setKind('${k}')">${l}</button>`).join('')}</div>${rows}
+     <button class="link" style="padding:0" onclick="loadBoard(CM.kind,true)">${ic('repeat')}Refresh</button></div>
+    ${H2('info','Account')}<div class="card"><button class="sec block" onclick="signOut()">Sign out</button><button class="bad block" style="margin-top:10px" onclick="askDelete()">${ic('trash-2')}Delete my account</button></div>`;}
+
 /* ---------- dialog layer: pickers + confirmations ---------- */
 const PK={};let dlg=null;
 function showDlg(inner){const d=$('#dlg');d.innerHTML=`<div class="scrim center" onclick="if(event.target===this)closeDlg()"><div class="dialog">${inner}</div></div>`;d.className='show';}
@@ -790,7 +930,7 @@ function onBack(){
   if(ov){if(ov.type==='onb')return true;closeOv();return true;}
   if(tab!=='tonight'){go('tonight');return true;}
   return false;}
-function onResumeApp(){load();lastLvl=stats().lvl;drain();syncNative();if(!ov)render();}
+function onResumeApp(){load();lastLvl=stats().lvl;if(sbOn())syncSoon(true);drain();syncNative();if(!ov)render();}
 const isField=el=>el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/checkbox|radio|button|file/.test(el.type)));
 document.addEventListener('contextmenu',e=>{if(!isField(e.target))e.preventDefault();});
 document.addEventListener('selectstart',e=>{if(!isField(e.target))e.preventDefault();});
@@ -804,6 +944,7 @@ window.addEventListener('resize',()=>{updateNav();if(dlg&&dlg.kind==='pick')clos
 buildNav();drain();syncNative();render(true);lastLvl=stats().lvl;
 if(S.settings.rem)bridge('setReminders',true,S.settings.per,S.settings.start,S.settings.end,false);
 if(!S.onboarded)startOnboarding();
+if(sbOn()&&AUTH){if(!AUTH.username)fetchProfile().then(()=>syncSoon(true));else syncSoon(true);}
 </script>
 </body>
 </html>

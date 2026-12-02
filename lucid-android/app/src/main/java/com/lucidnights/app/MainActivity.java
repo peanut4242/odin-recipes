@@ -23,7 +23,11 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import org.json.JSONObject;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.Map;
 
 public class MainActivity extends Activity {
@@ -282,6 +286,62 @@ public class MainActivity extends Activity {
                     webView.evaluateJavascript("window.onBackupError&&onBackupError()", null);
                 }
             });
+        }
+
+        /**
+         * Small HTTPS client for the community server. Only https://*.supabase.co is allowed,
+         * so nothing else can be reached through this bridge. Result goes to window.__httpDone.
+         */
+        @JavascriptInterface
+        public void http(final String id, final String method, final String url, final String headersJson, final String body) {
+            new Thread(() -> {
+                int status = 0;
+                String resp = "";
+                try {
+                    Uri u = Uri.parse(url);
+                    String host = u.getHost();
+                    if (!"https".equals(u.getScheme()) || host == null || !host.endsWith(".supabase.co")) {
+                        throw new Exception("blocked host");
+                    }
+                    if (!"GET".equals(method) && !"POST".equals(method)) throw new Exception("blocked method");
+                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                    c.setRequestMethod(method);
+                    c.setConnectTimeout(12000);
+                    c.setReadTimeout(15000);
+                    JSONObject h = new JSONObject(headersJson == null ? "{}" : headersJson);
+                    Iterator<String> it = h.keys();
+                    while (it.hasNext()) {
+                        String k = it.next();
+                        c.setRequestProperty(k, h.getString(k));
+                    }
+                    if (body != null && !body.isEmpty()) {
+                        c.setDoOutput(true);
+                        c.getOutputStream().write(body.getBytes("UTF-8"));
+                    }
+                    status = c.getResponseCode();
+                    InputStream is = status >= 400 ? c.getErrorStream() : c.getInputStream();
+                    if (is != null) {
+                        java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        long total = 0;
+                        while ((n = is.read(buf)) > 0) {
+                            total += n;
+                            if (total > 2000000L) break;
+                            bo.write(buf, 0, n);
+                        }
+                        resp = bo.toString("UTF-8");
+                        is.close();
+                    }
+                } catch (Exception e) {
+                    status = 0;
+                    resp = String.valueOf(e.getMessage());
+                }
+                final int st = status;
+                final String rs = resp;
+                runOnUiThread(() -> webView.evaluateJavascript("window.__httpDone&&__httpDone("
+                    + JSONObject.quote(id) + "," + st + "," + JSONObject.quote(rs) + ")", null));
+            }).start();
         }
 
         @JavascriptInterface
