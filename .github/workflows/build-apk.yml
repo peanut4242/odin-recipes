@@ -25,14 +25,16 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: python3 .github/scripts/inject_supabase.py
-      - name: Build Lucid Nights APK
+      - name: Build Dreamscape APK
         working-directory: lucid-android
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: odin-recipes-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Name the APK
+        run: cp lucid-android/app/build/outputs/apk/debug/app-debug.apk "lucid-android/app/build/outputs/apk/debug/Dreamscape - Lucid Dreaming.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: lucid-nights-apk
-          path: lucid-android/app/build/outputs/apk/debug/app-debug.apk
+          name: dreamscape-lucid-dreaming-apk
+          path: lucid-android/app/build/outputs/apk/debug/Dreamscape - Lucid Dreaming.apk

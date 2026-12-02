@@ -1,4 +1,4 @@
-# Lucid Nights community backend (Supabase)
+# Dreamscape: Lucid Dreaming - community backend (Supabase)
 
 Accounts, weekly leaderboards and a shared daily challenge. Everything is optional:
 the app hides all community features unless the `SUPABASE_URL` and `SUPABASE_KEY`

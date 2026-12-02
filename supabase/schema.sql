@@ -1,5 +1,5 @@
 -- =====================================================================
--- Lucid Nights: community backend for Supabase (accounts, leaderboards,
+-- Dreamscape: Lucid Dreaming - community backend for Supabase (accounts, leaderboards,
 -- daily challenges).  Paste this whole file into
 --   Supabase dashboard > SQL Editor > New query > Run.
 -- It is safe to run again later (it only creates or replaces things).

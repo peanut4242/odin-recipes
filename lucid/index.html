@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a1611">
-<title>Lucid Nights</title>
+<title>Dreamscape</title>
 <!-- Icons: Lucide (https://lucide.dev), ISC License, inlined as SVG paths. -->
 <style>
 :root{--bg:#070816;--card:rgba(27,31,76,.82);--card2:rgba(62,68,146,.4);--line:rgba(160,170,255,.14);--tx:#f1f2ff;--mut:#b3b8e6;--ac:#9b8cff;--ac2:#5ee0d0;--warn:#ffc46b;--bad:#ff7a90;--g1:linear-gradient(135deg,#8b7cff,#5ee0d0)}
@@ -558,7 +558,7 @@ function gain(fn,msg,icon,quiet){const b=stats(),tk=today(),qb=new Set(questsFor
 
 /* ---------- header / nav ---------- */
 function header(){const s=stats();
-  $('#logo').innerHTML=ic('moon')+'<div>Lucid Nights<small>'+lvlName(s.lvl)+' · '+s.xp+' / '+s.next+' XP</small></div>';
+  $('#logo').innerHTML=ic('moon')+'<div>Dreamscape<small>'+lvlName(s.lvl)+' · '+s.xp+' / '+s.next+' XP</small></div>';
   $('#lvlNum').textContent=s.lvl;$('#gear').innerHTML=ic('settings');
   $('#ringFg').style.strokeDashoffset=119.4*(1-Math.min(1,(s.xp-s.base)/(s.next-s.base)));}
 let tab='tonight';
@@ -842,7 +842,7 @@ function restoreDrive(){if(hasBridge()&&Android.pickBackup)bridge('pickBackup');
 function onBackupError(){toast("Couldn't open that file",'x');}
 function onBackupRead(text){restoreFromText(text);}
 function importFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restoreFromText(String(r.result));r.readAsText(f);inp.value='';}
-function restoreFromText(text){let d;try{d=JSON.parse(String(text).trim());if(!d||!Array.isArray(d.entries))throw 0;}catch(e){toast("That file isn't a Lucid Nights backup",'x');return;}
+function restoreFromText(text){let d;try{d=JSON.parse(String(text).trim());if(!d||!Array.isArray(d.entries))throw 0;}catch(e){toast("That file isn't a Dreamscape backup",'x');return;}
   const n=d.entries.length;
   openConfirm('Restore this backup?',`This replaces everything on this phone with ${n} ${n===1?'entry':'entries'} from the backup.`,'Restore',true,()=>{
     localStorage.setItem('ld_v1',JSON.stringify(d));load();lastLvl=stats().lvl;syncNative();bridge('setReminders',S.settings.rem,S.settings.per,S.settings.start,S.settings.end,true);toast('Backup restored','cloud-download');render();});}
@@ -853,7 +853,7 @@ function startOnboarding(){onb=0;ov={type:'onb'};
   showOv(`<div class="full onb"><div class="obg"><i></i><i></i><i></i></div><div class="scroll"><div id="onbPane"></div></div><div class="onbfoot"><div class="pdots" id="pdots"></div><button class="block" id="onbBtn" onclick="onbNext()">Continue</button><button class="link block" id="onbSkip" onclick="onbDone()">Skip</button></div></div>`);
   onbShow(0,'fwd',true);}
 function onbHtml(n){const s=S.settings;
-  if(n===0)return `<div class="hi ob">${ic('moon')}</div><h1 class="ob">Welcome to Lucid Nights</h1><p class="muted ob">Lucid dreaming is learnable. Three habits do most of the work:</p>
+  if(n===0)return `<div class="hi ob">${ic('moon')}</div><h1 class="ob">Welcome to Dreamscape</h1><p class="muted ob">Lucid dreaming is learnable. Three habits do most of the work:</p>
    <div class="pil ob">${ic('pen-line')}<div><b>Recall</b><span class="muted">Write your dreams down every morning.</span></div></div>
    <div class="pil ob">${ic('eye')}<div><b>Awareness</b><span class="muted">Question reality during the day, so you do it in dreams.</span></div></div>
    <div class="pil ob">${ic('target')}<div><b>Intention</b><span class="muted">Tell your mind each night what you're going to notice.</span></div></div>`;

@@ -250,7 +250,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_SUBJECT, "Lucid Nights backup")
+                        .putExtra(Intent.EXTRA_SUBJECT, "Dreamscape backup")
                         .putExtra(Intent.EXTRA_TEXT, text);
                     startActivity(Intent.createChooser(i, "Save backup"));
                 } catch (Exception ignored) { }
@@ -263,7 +263,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try {
                     pendingBackup = json;
-                    String name = "lucid-nights-backup-"
+                    String name = "dreamscape-backup-"
                         + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date()) + ".json";
                     startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
