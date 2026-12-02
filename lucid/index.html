@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a1611">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dreamscape"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Dreamscape</title>
 <!-- Icons: Lucide (https://lucide.dev), ISC License, inlined as SVG paths. -->
 <style>
@@ -394,6 +398,10 @@ const addDays=(k,n)=>{const[y,m,d]=k.split('-').map(Number);return dkey(new Date
 const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d);};
 const fmtDate=k=>parse(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 const hasBridge=()=>typeof Android!=='undefined';
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>(window.navigator.standalone===true)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function installHint(){if(hasBridge()||standalone()||!/^https?:/.test(location.protocol))return '';
+  return `<p class="muted sm" style="margin:10px 0 0">${isIOS?'To install: tap the Share button in Safari, then "Add to Home Screen". Your dreams stay on this device, so use Back up now often.':'To install: use your browser menu, then "Install app" or "Add to Home Screen".'}</p>`;}
 const bridge=(fn,...a)=>{try{return hasBridge()&&Android[fn]?Android[fn](...a):undefined}catch(e){return undefined}};
 const hourLabel=h=>h===24?'12 AM (end of day)':(h%12||12)+(h<12?' AM':' PM');
 const vibe=()=>{try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}};
@@ -756,7 +764,7 @@ function setIntent(){const k=today(),sg=selVal('sign'),t=sg?`When I notice "${sg
   gain(()=>{S.prep[k]=Object.assign(S.prep[k]||{},{intent:true,intentText:t});},first?'Intention set':'Intention updated','target');render();}
 function setWbtb(at){if(at<Date.now()+6e4)at+=864e5;
   if(hasBridge()){const ok=bridge('scheduleWbtb',String(at));if(!ok){toast("Couldn't set the alarm. Check Alarms & reminders permission",'alarm-clock');return;}bridge('requestNotifications');}
-  else{toast('Alarms only work in the Android app','alarm-clock');return;}
+  else{toast('Alarms need the Android app for now','alarm-clock');return;}
   S.settings.wbtbAt=at;FRESH.add('p:wbtb');trackRaw('wbtb');save();toast('Alarm set for '+new Date(at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),'alarm-clock');renderSheet();render();}
 function wbtbIn(){const h=Number(selVal('wb'));S.settings.wbtb=h;setWbtb(Date.now()+h*36e5);}
 function wbtbAtTime(){const[hh,mm]=$('#wbt').value.split(':').map(Number),d=new Date();d.setHours(hh,mm,0,0);setWbtb(d.getTime());}
@@ -816,7 +824,7 @@ function settings(){const s=S.settings,off=hasBridge()&&bridge('notificationsEna
   <div class="card"><div class="switch ${s.rem?'on':''}" onclick="toggleRem()"><span>Random reminders all day</span><span class="sw"></span></div>
    <div class="row"><div><label>Per day</label>${sel('r_per',[4,6,8,10,12,15,20].map(n=>[n,n+' a day']),s.per,'Reminders per day',()=>applyRem())}</div></div>
    <div class="row"><div><label>From</label>${hourSel('r_s',s.start,0,22)}</div><div><label>Until</label>${hourSel('r_e',s.end,1,24)}</div></div>
-   <p class="muted sm" style="margin:0">${hasBridge()?'Notifications have a one-tap "Did it" button that counts the check for you.':'Reminders only work in the Android app.'}</p></div>
+   <p class="muted sm" style="margin:0">${hasBridge()?'Notifications have a one-tap "Did it" button that counts the check for you.':'Reminders need the Android app for now.'}</p>${installHint()}</div>
   ${sbOn()?`${H2('crown','Community')}<div class="card tap" onclick="go('community')" style="margin-top:0">${ic('crown')}<span class="tx"><b>${AUTH&&AUTH.username?'Signed in as '+esc(AUTH.username):'Join the community'}</b><div class="muted sm">Leaderboards and daily challenges</div></span>${ic('chevron-right')}</div>`:''}
   ${H2('target','Goals')}<div class="card"><label>Daily reality-check goal</label>${sel('g_goal',[5,8,10,12,15,20,30].map(n=>[n,n+' checks a day']),s.goal,'Daily reality-check goal',v=>{S.settings.goal=+v;save();toast('Goal updated','target');render();})}
    <label style="margin-top:2px">Cooldown between checks</label>${sel('g_cd',[[0,'Off'],[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes'],[30,'30 minutes']],s.cd,'Cooldown between checks',v=>{S.settings.cd=+v;save();toast(+v?'Cooldown: '+v+' minutes':'Cooldown off','clock');render();})}
@@ -835,7 +843,12 @@ function applyRem(fromToggle){const s=S.settings;
   save();bridge('setReminders',s.rem,s.per,s.start,s.end,true);
   if(fromToggle||true)toast(s.rem?`Reminders on: ${s.per} a day, ${hourLabel(s.start)} to ${hourLabel(s.end)}`:'Reminders off','bell');render();}
 function exportData(){S.lastBackup=Date.now();trackRaw('backup');save();const json=JSON.stringify(S);render();
-  if(hasBridge())bridge('share',json);else{const b=$('#bk');if(b){b.style.display='block';b.value=json;b.select();try{document.execCommand('copy');toast('Backup copied to clipboard','download');}catch(e){}}}}
+  if(hasBridge())bridge('share',json);else webBackup(json);}
+async function webBackup(json){const name='dreamscape-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  try{const f=new File([json],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Dreamscape backup'});toast('Backup ready','download');return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{const u=URL.createObjectURL(new Blob([json],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Backup downloaded','download');return;}catch(e){}
+  const b=$('#bk');if(b){b.style.display='block';b.value=json;b.select();try{document.execCommand('copy');toast('Backup copied to clipboard','download');}catch(e){}}}
 function backupDrive(){const json=JSON.stringify(S);if(hasBridge()&&Android.saveBackup)bridge('saveBackup',json);else exportData();}
 function onBackupSaved(ok){if(ok){S.lastBackup=Date.now();trackRaw('backup');save();toast('Backup saved','cloud-upload');render();}else toast("Couldn't save the backup",'x');}
 function restoreDrive(){if(hasBridge()&&Android.pickBackup)bridge('pickBackup');else $('#imp').click();}
@@ -861,7 +874,7 @@ function onbHtml(n){const s=S.settings;
    <div class="card ob" style="text-align:left"><div class="switch ${s.rem?'on':''}" onclick="toggleOnbRem(this)"><span>Reality-check reminders</span><span class="sw"></span></div>
    <div class="row"><div><label>From</label>${sel('o_s',Array.from({length:23},(_,h)=>[h,hourLabel(h)]),s.start,'Reminders start')}</div>
    <div><label>Until</label>${sel('o_e',Array.from({length:24},(_,i)=>i+1).map(h=>[h,hourLabel(h)]),s.end,'Reminders end')}</div></div></div>
-   ${hasBridge()?'':'<p class="muted sm ob">Reminders only work in the Android app.</p>'}`;
+   ${hasBridge()?'':'<p class="muted sm ob">Reminders need the Android app for now.</p>'}`;
   return `<div class="hi ob">${ic('target')}</div><h1 class="ob">Set your first intention</h1><p class="muted ob">Before bed, say: "Tonight I will realize I'm dreaming." Then log your dream in the morning, even a fragment.</p>
    <div class="card ob" style="text-align:left"><b>Streaks are forgiving</b><p class="muted" style="margin:4px 0 0">Can't remember a dream? Tap "No recall" and your streak is kept. Every 7 days you also earn a streak freeze.</p></div>`;}
 function onbShow(n,dir,first){const pane=$('#onbPane');if(!pane)return;
@@ -1055,6 +1068,7 @@ buildNav();drain();syncNative();render(true);lastLvl=stats().lvl;
 if(S.settings.rem)bridge('setReminders',true,S.settings.per,S.settings.start,S.settings.end,false);
 if(!S.onboarded)startOnboarding();
 if(sbOn()&&AUTH){if(!AUTH.username)fetchProfile().then(()=>syncSoon(true));else syncSoon(true);}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&!hasBridge())navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+name: Deploy web app (iPhone and browsers)
+on:
+  push:
+    branches: [main, claude/local-android-development-c2a17w]
+    paths: ['lucid/**', 'web/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert community server settings (kept out of the source code)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 .github/scripts/inject_supabase.py
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp lucid/index.html _site/index.html
+          cp -r web/. _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
