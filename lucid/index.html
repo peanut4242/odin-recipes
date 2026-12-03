@@ -370,6 +370,24 @@ button.cd.ok{background:#dfe6d3}
 .rcring.cooling{opacity:1}.rcring.cooling .core{animation:none;filter:saturate(.35) brightness(1.08)}
 .qp{height:5px;border-radius:5px;background:rgba(80,55,25,.14);margin-top:6px;overflow:hidden}.qp i{display:block;height:100%;background:#c8643b;border-radius:5px}
 .q .tx{line-height:1.25}.q .xp{text-align:right;line-height:1.2}
+
+/* ---- Lucid Path ---- */
+.lhero .lh-top,.lstage .lsh{display:flex;gap:14px;align-items:center}.lstage{padding:12px 14px}.lstage .lsh{cursor:pointer;min-height:48px}
+.lhero .tx,.lstage .tx{flex:1;min-width:0;line-height:1.35}.lhero b,.lstage b{font-size:18px}.lstage .lsh>.ic:last-child{color:#a5957b;font-size:20px}
+.lsl{margin-top:6px;border-top:1px solid #e0d2b4}.les{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #e0d2b4;cursor:pointer;min-height:56px}
+.les .tx{flex:1;min-width:0;line-height:1.3}.les b{font-size:16px}.les.lock{opacity:.5}.les>.ic:last-child{color:#a5957b}
+.les .lst{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f1ddcf;color:#c8643b;flex:none;font-size:17px}.les.done .lst{background:#7f9a6b;color:#fff8ea}.les.lock .lst{background:#e6dcc4;color:#8d7f66}
+.lrd .lmeta{padding:0 16px 4px}.lrd .lpd{margin:6px 16px 0;justify-content:flex-start}.lrd .lpd i{flex:1;max-width:46px}
+.lrd .lpg{animation:lpin .35s cubic-bezier(.2,.8,.25,1) backwards;padding-top:10px}.lrd .lpg.back{animation-name:lpback}
+@keyframes lpin{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes lpback{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.lrd .lic{width:60px;height:60px;border-radius:19px;background:#f1ddcf;color:#c8643b;display:grid;place-items:center;font-size:29px;margin:4px 0 14px;box-shadow:inset 0 0 0 1px rgba(200,100,59,.2)}
+.lrd h2{font-size:27px;line-height:1.15;margin:0 0 12px;font-style:italic;color:#2b2218}.lrd p{font-size:18px;line-height:1.55;margin:0 0 14px;color:#2b2218}
+.lul{list-style:none;padding:0;margin:0 0 14px}.lul li{position:relative;padding:12px 14px 12px 44px;background:rgba(255,250,240,.7);border:1px solid #e0d2b4;border-radius:14px;margin-bottom:8px;font-size:17px;line-height:1.4;color:#2b2218}
+.lul li::before{content:'';position:absolute;left:16px;top:18px;width:12px;height:12px;border-radius:50%;background:#c8643b}
+.callout{display:flex;gap:10px;align-items:flex-start;background:#f6e6c8;border:1px solid #e3c892;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;color:#2b2218;margin:6px 0 14px}.callout .ic{color:#c8643b;margin-top:2px;flex:none}.callout.good{background:#e1ecd6;border-color:#b9cfa3}.callout.good .ic{color:#4f7a3a}
+.opts{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}.opt{text-align:left;padding:14px 16px;min-height:56px;border-radius:14px;background:rgba(255,250,240,.8);border:1.5px solid #d8c9a8;color:#2b2218;font-size:17px;font-weight:600;line-height:1.3}
+.opt.right{background:#e1ecd6;border-color:#7f9a6b}.opt.wrong{background:#f6d9d0;border-color:#c8643b}.opt.dim{opacity:.55}
+@media (prefers-reduced-motion:reduce){.lrd .lpg{animation:none}}
 </style>
 </head>
 <body>
@@ -387,7 +405,7 @@ button.cd.ok{background:#dfe6d3}
 <div id="cel"></div>
 <script>
 "use strict";
-const ICONS={"moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />","book-open":"<path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" />","target":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\" /> <polyline points=\"16 7 22 7 22 13\" />","flame":"<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" />","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","alarm-clock":"<circle cx=\"12\" cy=\"13\" r=\"8\" /> <path d=\"M12 9v4l2 2\" /> <path d=\"M5 3 2 6\" /> <path d=\"m22 6-3-3\" /> <path d=\"M6.38 18.7 4 21\" /> <path d=\"M17.64 18.67 20 21\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />","crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\" /> <path d=\"M5 21h14\" />","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />","library":"<path d=\"m16 6 4 14\" /> <path d=\"M12 6v14\" /> <path d=\"M8 8v12\" /> <path d=\"M4 4v16\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />","orbit":"<circle cx=\"12\" cy=\"12\" r=\"3\" /> <circle cx=\"19\" cy=\"5\" r=\"2\" /> <circle cx=\"5\" cy=\"19\" r=\"2\" /> <path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\" /> <path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\" />","gem":"<path d=\"M6 3h12l4 6-10 13L2 9Z\" /> <path d=\"M11 3 8 9l4 13 4-13-3-6\" /> <path d=\"M2 9h20\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","plus":"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />","trash-2":"<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />","search":"<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />","brain":"<path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\" /> <path d=\"M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z\" /> <path d=\"M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4\" /> <path d=\"M17.599 6.5a3 3 0 0 0 .399-1.375\" /> <path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\" /> <path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\" /> <path d=\"M19.938 10.5a4 4 0 0 1 .585.396\" /> <path d=\"M6 18a4 4 0 0 1-1.967-.516\" /> <path d=\"M19.967 17.484A4 4 0 0 1 18 18\" />","pen-line":"<path d=\"M12 20h9\" /> <path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\" />","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /> <path d=\"m14 7 3 3\" /> <path d=\"M5 6v4\" /> <path d=\"M19 14v4\" /> <path d=\"M10 2v2\" /> <path d=\"M7 8H3\" /> <path d=\"M21 16h-4\" /> <path d=\"M11 3H9\" />","sunrise":"<path d=\"M12 2v8\" /> <path d=\"m4.93 10.93 1.41 1.41\" /> <path d=\"M2 18h2\" /> <path d=\"M20 18h2\" /> <path d=\"m19.07 10.93-1.41 1.41\" /> <path d=\"M22 22H2\" /> <path d=\"m8 6 4-4 4 4\" /> <path d=\"M16 18a4 4 0 0 0-8 0\" />","bed-double":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\" /> <path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\" /> <path d=\"M12 4v6\" /> <path d=\"M2 18h20\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","x":"<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"17 8 12 3 7 8\" /> <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />","calendar-days":"<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />","arrow-right":"<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />","snowflake":"<line x1=\"2\" x2=\"22\" y1=\"12\" y2=\"12\" /> <line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"22\" /> <path d=\"m20 16-4-4 4-4\" /> <path d=\"m4 8 4 4-4 4\" /> <path d=\"m16 4-4 4-4-4\" /> <path d=\"m8 20 4-4 4 4\" />","mic":"<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" />","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","bell-off":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742\" /> <path d=\"m2 2 20 20\" /> <path d=\"M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05\" />","undo-2":"<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\" />","flag":"<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /> <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />","repeat":"<path d=\"m17 2 4 4-4 4\" /> <path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /> <path d=\"m7 22-4-4 4-4\" /> <path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />","party-popper":"<path d=\"M5.8 11.3 2 22l10.7-3.79\" /> <path d=\"M4 3h.01\" /> <path d=\"M22 8h.01\" /> <path d=\"M15 2h.01\" /> <path d=\"M22 20h.01\" /> <path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\" /> <path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\" /> <path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\" /> <path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />","list-checks":"<path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","cloud-upload":"<path d=\"M12 13v8\" /> <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"m8 17 4-4 4 4\" />","cloud-download":"<path d=\"M12 13v8l-4-4\" /> <path d=\"m12 21 4-4\" /> <path d=\"M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284\" />","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />","hard-drive":"<line x1=\"22\" x2=\"2\" y1=\"12\" y2=\"12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /> <line x1=\"6\" x2=\"6.01\" y1=\"16\" y2=\"16\" /> <line x1=\"10\" x2=\"10.01\" y1=\"16\" y2=\"16\" />","rocket":"<path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\" /> <path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\" /> <path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\" /> <path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\" />"};
+const ICONS={"moon":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\" />","book-open":"<path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" />","target":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />","trending-up":"<polyline points=\"22 7 13.5 15.5 8.5 10.5 2 17\" /> <polyline points=\"16 7 22 7 22 13\" />","flame":"<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\" />","sparkles":"<path d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\" /> <path d=\"M20 3v4\" /> <path d=\"M22 5h-4\" /> <path d=\"M4 17v2\" /> <path d=\"M5 18H3\" />","eye":"<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","bell":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />","alarm-clock":"<circle cx=\"12\" cy=\"13\" r=\"8\" /> <path d=\"M12 9v4l2 2\" /> <path d=\"M5 3 2 6\" /> <path d=\"m22 6-3-3\" /> <path d=\"M6.38 18.7 4 21\" /> <path d=\"M17.64 18.67 20 21\" />","sun":"<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />","lightbulb":"<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />","star":"<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />","crown":"<path d=\"M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z\" /> <path d=\"M5 21h14\" />","zap":"<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\" />","library":"<path d=\"m16 6 4 14\" /> <path d=\"M12 6v14\" /> <path d=\"M8 8v12\" /> <path d=\"M4 4v16\" />","archive":"<rect width=\"20\" height=\"5\" x=\"2\" y=\"3\" rx=\"1\" /> <path d=\"M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8\" /> <path d=\"M10 12h4\" />","orbit":"<circle cx=\"12\" cy=\"12\" r=\"3\" /> <circle cx=\"19\" cy=\"5\" r=\"2\" /> <circle cx=\"5\" cy=\"19\" r=\"2\" /> <path d=\"M10.4 21.9a10 10 0 0 0 9.941-15.416\" /> <path d=\"M13.5 2.1a10 10 0 0 0-9.841 15.416\" />","gem":"<path d=\"M6 3h12l4 6-10 13L2 9Z\" /> <path d=\"M11 3 8 9l4 13 4-13-3-6\" /> <path d=\"M2 9h20\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","plus":"<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />","trash-2":"<path d=\"M3 6h18\" /> <path d=\"M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6\" /> <path d=\"M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\" /> <line x1=\"10\" x2=\"10\" y1=\"11\" y2=\"17\" /> <line x1=\"14\" x2=\"14\" y1=\"11\" y2=\"17\" />","search":"<circle cx=\"11\" cy=\"11\" r=\"8\" /> <path d=\"m21 21-4.3-4.3\" />","brain":"<path d=\"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z\" /> <path d=\"M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z\" /> <path d=\"M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4\" /> <path d=\"M17.599 6.5a3 3 0 0 0 .399-1.375\" /> <path d=\"M6.003 5.125A3 3 0 0 0 6.401 6.5\" /> <path d=\"M3.477 10.896a4 4 0 0 1 .585-.396\" /> <path d=\"M19.938 10.5a4 4 0 0 1 .585.396\" /> <path d=\"M6 18a4 4 0 0 1-1.967-.516\" /> <path d=\"M19.967 17.484A4 4 0 0 1 18 18\" />","pen-line":"<path d=\"M12 20h9\" /> <path d=\"M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z\" />","wand-sparkles":"<path d=\"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72\" /> <path d=\"m14 7 3 3\" /> <path d=\"M5 6v4\" /> <path d=\"M19 14v4\" /> <path d=\"M10 2v2\" /> <path d=\"M7 8H3\" /> <path d=\"M21 16h-4\" /> <path d=\"M11 3H9\" />","sunrise":"<path d=\"M12 2v8\" /> <path d=\"m4.93 10.93 1.41 1.41\" /> <path d=\"M2 18h2\" /> <path d=\"M20 18h2\" /> <path d=\"m19.07 10.93-1.41 1.41\" /> <path d=\"M22 22H2\" /> <path d=\"m8 6 4-4 4 4\" /> <path d=\"M16 18a4 4 0 0 0-8 0\" />","bed-double":"<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\" /> <path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\" /> <path d=\"M12 4v6\" /> <path d=\"M2 18h20\" />","clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <polyline points=\"12 6 12 12 16 14\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","x":"<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />","download":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"7 10 12 15 17 10\" /> <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\" />","upload":"<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\" /> <polyline points=\"17 8 12 3 7 8\" /> <line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\" />","award":"<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526\" /> <circle cx=\"12\" cy=\"8\" r=\"6\" />","calendar-days":"<path d=\"M8 2v4\" /> <path d=\"M16 2v4\" /> <rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /> <path d=\"M3 10h18\" /> <path d=\"M8 14h.01\" /> <path d=\"M12 14h.01\" /> <path d=\"M16 14h.01\" /> <path d=\"M8 18h.01\" /> <path d=\"M12 18h.01\" /> <path d=\"M16 18h.01\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />","arrow-right":"<path d=\"M5 12h14\" /> <path d=\"m12 5 7 7-7 7\" />","snowflake":"<line x1=\"2\" x2=\"22\" y1=\"12\" y2=\"12\" /> <line x1=\"12\" x2=\"12\" y1=\"2\" y2=\"22\" /> <path d=\"m20 16-4-4 4-4\" /> <path d=\"m4 8 4 4-4 4\" /> <path d=\"m16 4-4 4-4-4\" /> <path d=\"m8 20 4-4 4 4\" />","mic":"<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z\" /> <path d=\"M19 10v2a7 7 0 0 1-14 0v-2\" /> <line x1=\"12\" x2=\"12\" y1=\"19\" y2=\"22\" />","settings":"<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />","share-2":"<circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M12 16v-4\" /> <path d=\"M12 8h.01\" />","chevron-left":"<path d=\"m15 18-6-6 6-6\" />","chevron-right":"<path d=\"m9 18 6-6-6-6\" />","bell-off":"<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742\" /> <path d=\"m2 2 20 20\" /> <path d=\"M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05\" />","undo-2":"<path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\" />","flag":"<path d=\"M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z\" /> <line x1=\"4\" x2=\"4\" y1=\"22\" y2=\"15\" />","repeat":"<path d=\"m17 2 4 4-4 4\" /> <path d=\"M3 11v-1a4 4 0 0 1 4-4h14\" /> <path d=\"m7 22-4-4 4-4\" /> <path d=\"M21 13v1a4 4 0 0 1-4 4H3\" />","party-popper":"<path d=\"M5.8 11.3 2 22l10.7-3.79\" /> <path d=\"M4 3h.01\" /> <path d=\"M22 8h.01\" /> <path d=\"M15 2h.01\" /> <path d=\"M22 20h.01\" /> <path d=\"m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10\" /> <path d=\"m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17\" /> <path d=\"m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7\" /> <path d=\"M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m9 12 2 2 4-4\" />","list-checks":"<path d=\"m3 17 2 2 4-4\" /> <path d=\"m3 7 2 2 4-4\" /> <path d=\"M13 6h8\" /> <path d=\"M13 12h8\" /> <path d=\"M13 18h8\" />","chevron-down":"<path d=\"m6 9 6 6 6-6\" />","cloud-upload":"<path d=\"M12 13v8\" /> <path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"m8 17 4-4 4 4\" />","cloud-download":"<path d=\"M12 13v8l-4-4\" /> <path d=\"m12 21 4-4\" /> <path d=\"M4.393 15.269A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.436 8.284\" />","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />","hard-drive":"<line x1=\"22\" x2=\"2\" y1=\"12\" y2=\"12\" /> <path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\" /> <line x1=\"6\" x2=\"6.01\" y1=\"16\" y2=\"16\" /> <line x1=\"10\" x2=\"10.01\" y1=\"16\" y2=\"16\" />","rocket":"<path d=\"M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z\" /> <path d=\"m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z\" /> <path d=\"M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0\" /> <path d=\"M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5\" />","graduation-cap":"<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />","trophy":"<path d=\"M6 9H4.5a2.5 2.5 0 0 1 0-5H6\" /> <path d=\"M18 9h1.5a2.5 2.5 0 0 0 0-5H18\" /> <path d=\"M4 22h16\" /> <path d=\"M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22\" /> <path d=\"M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22\" /> <path d=\"M18 2H6v7a6 6 0 0 0 12 0V2Z\" />","sprout":"<path d=\"M7 20h10\" /> <path d=\"M10 20c5.5-2.5.8-6.4 3-10\" /> <path d=\"M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z\" /> <path d=\"M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z\" />","mountain":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\" />","play":"<polygon points=\"6 3 20 12 6 21 6 3\" />","route":"<circle cx=\"6\" cy=\"19\" r=\"3\" /> <path d=\"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15\" /> <circle cx=\"18\" cy=\"5\" r=\"3\" />"};
 const ic=(n,extra='')=>`<svg class="ic ${extra}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -415,9 +433,9 @@ let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('ld_auth')||'null');}catc
 const DEF={rem:false,per:8,start:9,end:21,wbtb:5,goal:10,wbtbAt:0,cd:10};
 let S,_st=null;const QC=new Map();
 function load(){_st=null;let r=null;try{r=JSON.parse(localStorage.getItem('ld_v1'))}catch(e){}
-  S=Object.assign({act:{},q2:'',q3:'',lastCheckAt:0,entries:[],checks:{},prep:{},read:{},chalDone:{},seen:[],settings:{},onboarded:false,lastBackup:0},r||{});
+  S=Object.assign({act:{},learn:{},q2:'',q3:'',lastCheckAt:0,entries:[],checks:{},prep:{},read:{},chalDone:{},seen:[],settings:{},onboarded:false,lastBackup:0},r||{});
   S.settings=Object.assign({},DEF,S.settings);if(S.entries.length&&!S.onboarded)S.onboarded=true;
-  if(!S.q2)S.q2=today();if(!S.q3)S.q3=today();QC.clear();}
+  if(!S.q2)S.q2=today();if(!S.q3)S.q3=today();S.learn=Object.assign({},S.learn);['done','prac','start','skip'].forEach(k=>{S.learn[k]=S.learn[k]||{};});QC.clear();}
 function save(){_st=null;try{localStorage.setItem('ld_v1',JSON.stringify(S))}catch(e){}if(typeof syncSoon==='function')syncSoon();}
 load();
 
@@ -580,19 +598,250 @@ const wdone=(id,ws)=>{const p=wprog(id,ws);return p[0]>=p[1];};
 function weeklyXp(){const w0=weekStart(S.q3||today()),w1=weekStart(today());let xp=0;
   for(let ws=w0,n=0;ws<=w1&&n<400;ws=addDays(ws,7),n++){const qs=weeklyFor(ws);let done=0;qs.forEach(id=>{if(wdone(id,ws)){xp+=WBANK[id].xp;done++;}});if(done===qs.length)xp+=WBONUS;}
   return xp;}
+/* ================= LUCID PATH (guided course) ================= */
+const STAGES=[
+ {n:'Foundations',i:'sprout',sub:'What lucid dreaming is and how to set up your practice.'},
+ {n:'Dream recall',i:'book-open',sub:'Remember more dreams, in more detail.'},
+ {n:'Awareness',i:'eye',sub:'Train your mind to question reality.'},
+ {n:'Induction',i:'moon',sub:'Techniques that make lucid dreams more likely.'},
+ {n:'Lucid and stable',i:'sparkles',sub:'Become lucid, stay lucid and explore.'},
+ {n:'Mastery',i:'mountain',sub:'Wake-initiated entry and a lifelong practice.'}
+];
+const LESSONS=[
+ /* ---- 1 Foundations ---- */
+ {id:'what',s:0,t:'What lucid dreaming is',min:3,
+  c:[{h:'Knowing you are dreaming',p:['A lucid dream is a dream in which you realise you are dreaming while it is still happening. The dream carries on, but now you are aware, and often able to make choices inside it.']},
+     {h:'More common than you think',p:['Surveys suggest around half of people have had at least one lucid dream, usually by accident. Some people have them often.','Awareness is a skill, and skills can be trained. That is what this course is for.']},
+     {h:'What people use it for',l:['Exploring: flying, building places, meeting dream characters','Facing nightmares with a clear head','Rehearsing situations or practising skills','Curiosity about your own mind']},
+     {h:'Is it safe?',p:['Lucid dreaming is a natural state of sleep. You cannot get stuck in a dream, and you wake up as normal.'],tip:'If a technique costs you sleep or leaves you anxious, ease off. Good sleep always comes first.'},
+     {h:'How this course works',p:['Six stages take you from the basics to mastery. Each lesson is a few minutes of reading and one small thing to try.','Go in order and practise as you go. Most people need weeks, not days, for their first planned lucid dream, so keep it light.']}],
+  q:{q:'What is a lucid dream?',o:['A dream you control from the very start','A dream where you realise you are dreaming while it continues','A dream you remember in great detail'],a:1,w:'Lucidity is awareness that you are dreaming. Control is a bonus that often follows.'},
+  try:'intent1'},
+ {id:'rem',s:0,t:'Sleep, REM and dreams',min:3,
+  c:[{h:'The sleep cycle',p:['You sleep in cycles of roughly 90 minutes. Each one moves from light sleep to deep sleep and then into REM (rapid eye movement) sleep, when your most vivid dreams tend to happen.']},
+     {h:'REM gets longer',p:['Early in the night, cycles are mostly deep sleep with short REM. Later, REM periods get longer, and dreams tend to be longer and more vivid.'],tip:'That is why the last hours before waking are your best chance for lucid dreams.'},
+     {h:'Dreams outside REM',p:['You can dream in other sleep stages too, but REM dreams are usually the most vivid and story-like. REM is where most lucid dreams happen.']},
+     {h:'What this means for you',l:['Sleeping enough matters: short nights cut your REM','Waking in the last hours of the night catches more dreams','Longer naps can include REM too, which makes them a handy second chance']}],
+  q:{q:'When are your longest, most vivid dreams most likely?',o:['Right after you fall asleep','Later in the night, towards morning','Only during naps'],a:1,w:'REM periods lengthen as the night goes on, so morning dreams tend to be the richest.'},
+  try:'sleep'},
+ {id:'setup',s:0,t:'Set up your practice',min:4,
+  c:[{h:'Your three tools',l:['A dream journal: it trains memory and shows your patterns','Reality checks: a habit of questioning reality all day','Intentions: telling your mind what to look for at night']},
+     {h:'Get your bedroom ready',p:['Keep a pen and journal by the bed, or use the quick log in this app. Aim for a regular bedtime and enough sleep. A tired brain remembers fewer dreams.'],tip:'Tick "Journal and pen by the bed" in Tonight\'s plan to make it official.'},
+     {h:'Turn on reminders',p:['Reminders nudge you to do reality checks through the day. Open Settings to choose how many a day and when they start and stop.']},
+     {h:'Expect a slow start',p:['Some nights you will remember nothing. That is normal. Showing up every day matters more than any single night, and the streak system forgives "no recall" days.']}],
+  q:{q:'What should you do the moment you wake up?',o:['Check your phone','Stay still and replay the dream','Get up and shower'],a:1,w:'Dreams fade fast. Stay put, replay what you remember, then write it down.'},
+  try:'journalBed'},
+ /* ---- 2 Dream recall ---- */
+ {id:'whyrecall',s:1,t:'Why recall comes first',min:3,
+  c:[{h:'You cannot use what you forget',p:['To become lucid in a dream you need to remember dreaming at all. Recall is the fuel for everything else in this course.']},
+     {h:'It improves quickly',p:['People who start a dream journal usually notice more dreams within a week or two. Paying attention to dreams tells your brain they matter.']},
+     {h:'Every entry counts',p:['A single image, a feeling or one word is enough. Even "no recall" is a useful entry, because it keeps the habit going.']},
+     {h:'What you will build',p:['In this stage you will learn a short morning routine, a few tricks to remember more, and how to spot the patterns that make lucid dreams easier later.']}],
+  q:{q:'You wake up with only one blurry image. What should you do?',o:['Skip it, it is too small','Write it down anyway','Wait for more to come back'],a:1,w:'Small fragments often pull more memory back as you write, and they build the habit.'},
+  try:'log1'},
+ {id:'capture',s:1,t:'Capture every dream',min:4,
+  c:[{h:'The morning routine',l:['Wake up slowly and keep your eyes closed','Stay still for a moment and replay the dream','Pick up the thread: how did it end? what came before?','Write it down straight away, then add a title']},
+     {h:'Write more than the story',p:['Note feelings, odd details, people and places. Feelings and oddities are exactly what you will use later as dream signs.']},
+     {h:'Middle-of-the-night wake-ups',p:['If you wake during the night, note a keyword or two. It takes ten seconds and you will thank yourself in the morning.']},
+     {h:'Use the quick log',p:['Tap the plus button, type or dictate, rate how vivid it was and tag dream signs. Do not worry about neat writing.']}],
+  q:{q:'Which is the best time to write a dream down?',o:['Straight after waking','After breakfast','In the evening'],a:0,w:'Memory of a dream can fade within minutes of waking.'},
+  try:'log3'},
+ {id:'signs',s:1,t:'Spot your dream signs',min:4,
+  c:[{h:'What a dream sign is',p:['A dream sign is something odd or recurring in your dreams: a person, a place, an event, a feeling. Often it is something that could not happen in real life.']},
+     {h:'Tag them as you log',p:['When you save a dream, tap or add tags for the signs you notice. The Progress tab shows the ones that come up most.']},
+     {h:'Look for patterns',p:['Once a week, scan your journal. Which signs repeat? Which feelings? Your top signs are your personal triggers for noticing that you are dreaming.']},
+     {h:'Pick two or three',p:['Choose a few signs that appear often. You will use them in the next stage to turn dreams into reminders.']}],
+  q:{q:'What is a dream sign?',o:['A symbol with a fixed meaning','Something odd or recurring that shows up in your dreams','A dream you have every night'],a:1,w:'Dream signs are personal oddities you can learn to recognise.'},
+  try:'tag3'},
+ /* ---- 3 Awareness ---- */
+ {id:'rcwork',s:2,t:'Reality checks that work',min:4,
+  c:[{h:'Why they work',p:['In a dream, you almost never ask whether you are dreaming. A reality check builds the habit of asking, so the question can show up in a dream too.']},
+     {h:'The habit that matters',p:['The check itself is not magic. What matters is that you genuinely stop and wonder: "Am I dreaming?" Then look for evidence.'],tip:'Going through the motions without really asking does very little.'},
+     {h:'Good checks',l:['Pinch your nose shut and try to breathe in','Look at your hands, count your fingers, look away and look again','Read some text, look away, read it again','Check a clock or the time, look away, check again']},
+     {h:'Why these',p:['Dreams are bad at details. Text, clocks and hands often look different the second time, and breathing through a pinched nose can feel possible in a dream.']}],
+  q:{q:'What matters most in a reality check?',o:['Doing it as fast as possible','Genuinely questioning whether you are dreaming','Doing it at exactly the same time every day'],a:1,w:'The real skill is honest questioning. The method is secondary.'},
+  try:'checks10'},
+ {id:'habit',s:2,t:'Make it a habit',min:4,
+  c:[{h:'How often',p:['Aim for around 8 to 15 checks a day, spread through the day. The app\'s daily goal and cooldown help you space them out.']},
+     {h:'Use triggers',p:['Attach checks to things that happen anyway: walking through a door, picking up your phone, seeing a mirror, hearing a notification, feeling an odd emotion.'],tip:'Triggers beat timers, because they also happen in dreams.'},
+     {h:'Keep it short and calm',p:['A check takes ten seconds. Ask the question, look around, notice how things feel, then carry on.']},
+     {h:'Consistency over intensity',p:['A relaxed habit you keep for weeks beats a burst of 50 checks you give up after three days. Let reminders do some of the remembering.']}],
+  q:{q:'Which is better?',o:['Fifty checks one day, none after','About ten calm checks a day, every day','Checks only at bedtime'],a:1,w:'A steady, relaxed habit is what carries over into dreams.'},
+  try:'goalday'},
+ {id:'usesigns',s:2,t:'Use your dream signs',min:3,
+  c:[{h:'Turn signs into triggers',p:['Take one of your tagged dream signs and make a promise: "When I notice this, I will ask if I am dreaming." You have just given your dream a built-in alarm.']},
+     {h:'Set it as tonight\'s intention',p:['In Tonight, set your intention using a dream sign. Say it to yourself as you fall asleep and picture noticing the sign in a dream.']},
+     {h:'Keep your list alive',p:['Review your signs each week. Retire ones that stop appearing and add new ones. Your personal list changes as your dreams do.']}],
+  q:{q:'Why pair a dream sign with a reality check?',o:['Signs make checks easier to forget','A sign gives you a dream-specific cue to question reality','Signs replace the need for checks'],a:1,w:'Seeing your own sign is a cue to ask, "Am I dreaming?"'},
+  try:'signintent'},
+ /* ---- 4 Induction ---- */
+ {id:'mild',s:3,t:'MILD: set the intention',min:5,
+  c:[{h:'What MILD is',p:['MILD stands for Mnemonic Induction of Lucid Dreams. It uses memory and intention: you plan to remember that you are dreaming.']},
+     {h:'The steps',l:['As you fall asleep, recall a recent dream','Find a dream sign in it','Repeat: "Next time I\'m dreaming, I\'ll realize I\'m dreaming."','Picture yourself back in that dream, noticing the sign and becoming lucid','Keep repeating until you fall asleep']},
+     {h:'Keep it gentle',p:['Do not strain. The goal is a calm, confident intention, not forcing sleep away. If your mind wanders, bring it back to the phrase.'],tip:'Falling asleep mid-phrase is fine. That is exactly how it is meant to end.'},
+     {h:'When to use it',p:['MILD works at bedtime, and it works especially well after waking in the night, which you will learn next.']}],
+  q:{q:'What is the core of MILD?',o:['Holding your breath','Setting a clear intention to notice you are dreaming','Staying awake as long as possible'],a:1,w:'MILD is about intention and memory: you plan to recognise a dream while it is happening.'},
+  try:'mildtry'},
+ {id:'wbtb',s:3,t:'WBTB: the best boost',min:5,
+  c:[{h:'Wake Back To Bed',p:['WBTB means waking up after several hours of sleep, staying up briefly, then going back to bed. Many lucid dreamers find it the single most effective boost.']},
+     {h:'How to do it',l:['Sleep about 5 to 6 hours','Wake up and stay up for 15 to 30 minutes','Read about lucid dreaming or write down dreams','Go back to bed and use MILD']},
+     {h:'Why it helps',p:['You return to sleep during a REM-rich part of the night, with your mind already thinking about dreams.']},
+     {h:'Use it sparingly',p:['Try it two or three nights a week, not every night. Protect your sleep. If you feel wrecked the next day, shorten it or skip it.'],tip:'The app can set the alarm for you from Tonight\'s plan.'}],
+  q:{q:'Roughly when do you wake for WBTB?',o:['After 1 or 2 hours','After about 5 to 6 hours','After 9 hours'],a:1,w:'Waking after about 5 to 6 hours puts you back to sleep near longer REM periods.'},
+  try:'wbtbset'},
+ {id:'together',s:3,t:'Put it together',min:5,
+  c:[{h:'A full plan',l:['All day: reality checks and a quick look at your dream signs','Before bed: set your intention, journal and pen ready','Two or three nights a week: WBTB with MILD','Every morning: log, even if it is "no recall"']},
+     {h:'Review weekly',p:['Once a week, check your streak, your recall and your top dream signs. Adjust one thing at a time.']},
+     {h:'If nothing happens',l:['Recall is low: spend more effort on the journal','Checks feel automatic: slow down and really ask','Waking up too wired: shorten WBTB','Sleeping badly: rest first, practise later']},
+     {h:'Be patient',p:['Many people need several weeks of steady practice. Progress is real even when you cannot see it yet.']}],
+  q:{q:'No lucid dream after two weeks. What should you check first?',o:['Give up','Your recall and whether your checks are genuine','Sleep less'],a:1,w:'Recall and real questioning are the base. Strengthen them before adding more techniques.'},
+  try:'plan'},
+ /* ---- 5 Lucid and stable ---- */
+ {id:'moment',s:4,t:'The moment of realisation',min:4,
+  c:[{h:'What it feels like',p:['Often there is a sudden "wait, this is a dream" moment. It can be exciting, and the excitement is the main risk, because it can wake you up.']},
+     {h:'Stay calm',l:['Take a slow breath in the dream','Tell yourself: "I\'m dreaming, and I\'m calm."','Look at your hands or the ground to settle your attention','Do not rush to do something big yet']},
+     {h:'Why not shout?',p:['Strong emotion and staring too intensely at one thing often end a first lucid dream early. Keep your attention soft and curious.']},
+     {h:'Your first goal',p:['Just stay in the dream for a while. Looking around and enjoying it counts as a success.']}],
+  q:{q:'What often ends a first lucid dream early?',o:['Excitement waking you up','Looking around slowly','Staying calm'],a:0,w:'Excitement is the usual culprit. Calm breathing and soft attention help you stay.'},
+  try:'rehearse'},
+ {id:'stabilise',s:4,t:'Stabilise and explore',min:5,
+  c:[{h:'Stabilising tricks',l:['Rub your hands together and feel the friction','Spin your dream body','Touch objects and notice their texture','Say, "Clarity now," calmly']},
+     {h:'Then explore',p:['Start with something simple: fly, walk through a door and see what is on the other side, or ask a dream character a question.']},
+     {h:'Expect it to work',p:['Dreams respond to what you expect. If you expect a door to lead to a new place, it often does. Go slowly and build up from small things.']},
+     {h:'If it starts to fade',p:['If the dream gets blurry, rub your hands, spin or look closely at details. Staying engaged is the key.']}],
+  q:{q:'Which helps you stabilise a lucid dream?',o:['Rubbing your hands and noticing the feeling','Staring at one spot without blinking','Holding your breath'],a:0,w:'Engaging your senses in the dream anchors you in it.'},
+  try:'lucidlog'},
+ {id:'learn',s:4,t:'Log and learn',min:3,
+  c:[{h:'Record every lucid dream',p:['In the log screen, switch on "I became lucid". Note what triggered it, what you tried and what happened.']},
+     {h:'Learn from each one',l:['What made you realise you were dreaming?','What helped you stay?','What made you wake up?']},
+     {h:'Keep your journal useful',p:['Re-read past entries. Spotting what led to lucidity is how you make it happen again.']}],
+  q:{q:'Why log what triggered each lucid dream?',o:['To spot patterns and repeat what works','Because logging is required','To make dreams shorter'],a:0,w:'Triggers repeat. Knowing yours is a shortcut to more lucid dreams.'},
+  try:'reread'},
+ /* ---- 6 Mastery ---- */
+ {id:'wild',s:5,t:'WILD: fall asleep consciously',min:6,
+  c:[{h:'What WILD is',p:['WILD stands for Wake-Initiated Lucid Dream. Instead of noticing you are dreaming later, you stay aware as you fall asleep and slip straight into a dream.']},
+     {h:'You do not need to stay still',p:['Many guides say to lie perfectly still. You do not need to. Shift, scratch or adjust whenever you like. Your body will settle by itself as you relax.']},
+     {h:'The key is an anchor',p:['An anchor is something gentle your attention rests on while your body falls asleep. It keeps your mind present without keeping you tense.']},
+     {h:'Anchors that work',l:['Counting slow breaths','Repeating a short phrase: "I\'m falling asleep, staying aware."','Following the images and patterns that appear behind closed eyes','Imagining a simple scene, like walking up a staircase','Feeling your heartbeat']},
+     {h:'How an attempt goes',l:['Try after WBTB or a morning nap, when you fall asleep quickly','Relax your body and start your anchor','When your mind drifts, bring it back to the anchor, gently','Notice images, sounds or buzzing and keep your anchor','When a scene forms, step in, touch something and stabilise']},
+     {h:'Be patient',p:['WILD is advanced. Expect many attempts that end in plain sleep. That is part of the process.']}],
+  q:{q:'In a WILD attempt, what do you need to do with your body?',o:['Stay perfectly still no matter what','Relax. Moving a little is fine.','Get up between attempts'],a:1,w:'Stillness comes naturally as you relax. The skill is staying aware with an anchor.'},
+  try:'wildtry'},
+ {id:'hypno',s:5,t:'Hypnagogia and sleep paralysis',min:5,
+  c:[{h:'Strange things at the edge of sleep',p:['As you fall asleep you may see shapes and colours, hear sounds or feel buzzing and a floating sensation. This is called hypnagogia, and it is a normal sign you are drifting off.']},
+     {h:'Keep watching, do not grab',p:['Observe these things with calm curiosity. If you try to hold on, they tend to vanish. Stay with your anchor and let them grow.']},
+     {h:'Sleep paralysis',p:['Sometimes you stay aware as your body relaxes, and you feel heavy or unable to move for a while. It is a normal part of REM sleep, and it can feel intense, but it is harmless.'],tip:'Stay calm, breathe slowly and keep relaxing. It passes, and it can lead into a dream. If it is frequent or distressing, talk to a doctor.'},
+     {h:'Pull it together',p:['If a scene forms, step into it. Touch something, rub your hands and tell yourself "I\'m dreaming" to stabilise.']}],
+  q:{q:'You feel heavy and cannot move as you fall asleep. What is the best response?',o:['Panic and fight it','Stay calm and keep relaxing','Open your eyes wide'],a:1,w:'It is harmless and passes. Calm breathing lets it settle or flow into a dream.'},
+  try:'wildtry2'},
+ {id:'master',s:5,t:'Mastery: a lifelong practice',min:5,
+  c:[{h:'Go deeper',l:['Longer lucid dreams and steadier control','Practising skills or rehearsing situations (some research suggests it may help)','Turning nightmares around by staying calm and facing them','Setting a clear goal before you sleep']},
+     {h:'Work in cycles',p:['Alternate weeks of focused practice with lighter weeks. Rest keeps it fun and your sleep healthy.']},
+     {h:'Stay curious',p:['Keep your journal. Re-read it. Your dreams keep changing, and your techniques should too.']},
+     {h:'You made it',p:['You have covered the full path from first dream journal to wake-initiated lucid dreams. From here, it is practice and curiosity. Enjoy the nights.']}],
+  q:{q:'What keeps a lucid-dreaming practice going long term?',o:['Practising hard every night','Cycles of practice and rest, and staying curious','Only trying WILD'],a:1,w:'Balance and curiosity keep the habit healthy and enjoyable.'},
+  try:'goalset'}
+];
+// practice items: auto ones count real activity since you opened the lesson
+const _sd=st=>Object.keys(S.checks).filter(d=>d>=st);
+const _mine=st=>S.entries.filter(e=>createdOn(e)>=st);
+const PR={
+ intent1:{t:"Set tonight's intention in Tonight's plan.",b:['Set intention',()=>openSheet('intent')],a:st=>capn(Object.keys(S.prep).filter(d=>d>=st&&S.prep[d].intent).length,1)},
+ sleep:{t:'Aim for at least 7 hours in bed tonight. Tap when you have done it.',m:1},
+ journalBed:{t:'Put your journal and pen by the bed, then tick it in Tonight\'s plan.',b:['Open Tonight',()=>go('tonight')],a:st=>capn(Object.keys(S.prep).filter(d=>d>=st&&S.prep[d].journal).length,1)},
+ log1:{t:'Log a dream, or "no recall", in your journal.',b:['Log a dream',()=>openCap()],a:st=>capn(_mine(st).length,1)},
+ log3:{t:'Log 3 dreams you actually remember.',b:['Log a dream',()=>openCap()],a:st=>capn(_mine(st).filter(e=>!e.noRecall).length,3)},
+ tag3:{t:'Tag 3 dream signs across your dreams.',b:['Log a dream',()=>openCap()],a:st=>capn(_mine(st).reduce((a,e)=>a+(e.tags||[]).length,0),3)},
+ checks10:{t:'Do 10 reality checks.',b:['Open Train',()=>go('train')],a:st=>capn(_sd(st).reduce((a,d)=>a+(S.checks[d]||0),0),10)},
+ goalday:{t:'Hit your daily reality-check goal once.',b:['Open Train',()=>go('train')],a:st=>capn(_sd(st).filter(d=>(S.checks[d]||0)>=(S.settings.goal||10)).length,1)},
+ signintent:{t:'Set tonight\'s intention using one of your dream signs.',b:['Set intention',()=>openSheet('intent')],a:st=>capn(Object.keys(S.prep).filter(d=>d>=st&&S.prep[d].intent&&/"/.test(S.prep[d].intentText||'')).length,1)},
+ mildtry:{t:'Try MILD tonight as you fall asleep. Tap when you have tried it.',m:1},
+ wbtbset:{t:'Set a wake-back-to-bed alarm from Tonight.',b:['Set alarm',()=>openSheet('wbtb')],a:st=>hasBridge()?capn(Object.keys(S.act||{}).filter(d=>d>=st).reduce((a,d)=>a+(S.act[d].wbtb||0),0),1):null,m:1},
+ plan:{t:'Finish a whole nightly plan: intention, journal by the bed'+'.',b:['Open Tonight',()=>go('tonight')],a:st=>capn(Object.keys(S.prep).filter(d=>d>=st&&S.prep[d].intent&&S.prep[d].journal).length,1)},
+ rehearse:{t:'Picture yourself realising you are dreaming, staying calm and looking around. Tap when you have done it.',m:1},
+ lucidlog:{t:'Log a lucid dream when you have one. This can take time.',b:['Log a dream',()=>openCap()],a:st=>capn(_mine(st).filter(e=>e.lucid).length,1)},
+ reread:{t:'Open a past dream in your journal and read it.',b:['Open Journal',()=>go('journal')],a:st=>capn(Object.keys(S.act||{}).filter(d=>d>=st).reduce((a,d)=>a+(S.act[d].reread||0),0),1)},
+ wildtry:{t:'Try one WILD attempt after a WBTB or a nap. Tap when you have tried.',m:1},
+ wildtry2:{t:'Practise your anchor for five minutes as you fall asleep. Tap when you have tried.',m:1},
+ goalset:{t:'Choose one goal for your next lucid dream. Tap when you have decided.',m:1}
+};
+const lessonOf=id=>LESSONS.find(l=>l.id===id);
+const ldone=id=>!!(S.learn.done[id]||S.learn.skip[id]);
+const lunlocked=i=>i===0||ldone(LESSONS[i-1].id);
+const lnext=()=>LESSONS.findIndex(l=>!ldone(l.id));
+const stageLessons=s=>LESSONS.filter(l=>l.s===s);
+const stageDone=s=>stageLessons(s).every(l=>ldone(l.id));
+const lstart=id=>S.learn.start[id]||today();
+function pracState(id){const l=lessonOf(id),P=PR[l.try];if(!P)return null;const flagged=!!S.learn.prac[id];
+  if(flagged)return{done:true,cur:1,tgt:1,auto:!!P.a,P};const st=lstart(id);let pr=P.a?P.a(st):null;
+  return{done:false,cur:pr?pr[0]:0,tgt:pr?pr[1]:1,auto:!!pr,P};}
+function learnScan(){let fresh=[];LESSONS.forEach(l=>{if(S.learn.start[l.id]&&!S.learn.prac[l.id]&&!S.learn.skip[l.id]){const P=PR[l.try];if(P&&P.a){const pr=P.a(lstart(l.id));if(pr&&pr[0]>=pr[1]){S.learn.prac[l.id]=Date.now();fresh.push(l);}}}});return fresh;}
+function learnXp(){let xp=0,all=true;STAGES.forEach((s,si)=>{let sd=true;stageLessons(si).forEach(l=>{if(S.learn.done[l.id]&&!S.learn.skip[l.id]){xp+=20;if(S.learn.prac[l.id])xp+=15;}else sd=false;});if(sd&&stageLessons(si).every(l=>!S.learn.skip[l.id]))xp+=60;else all=false;});if(all)xp+=150;return xp;}
+const ldoneCount=()=>LESSONS.filter(l=>ldone(l.id)).length;
+
+/* ---- course UI ---- */
+let lpOpen=-1;
+const lpCurStage=()=>{const n=lnext();return n<0?STAGES.length-1:LESSONS[n].s;};
+function lpToggle(si){const cur=lpOpen<0?lpCurStage():lpOpen;lpOpen=cur===si?-2:si;render();}
+function lessonRow(l,gi){const done=ldone(l.id),ok=lunlocked(gi),cur=gi===lnext(),pr=!!S.learn.prac[l.id];
+  return `<div class="les ${done?'done':''} ${ok?'':'lock'}" onclick="openLesson('${l.id}')"><span class="lst">${ic(done?'check':ok?'play':'lock')}</span><span class="tx"><b>${l.t}</b><div class="muted sm">${l.min} min${pr?' · practice done':''}${cur?' · up next':''}</div></span>${ok?ic('chevron-right'):''}</div>`;}
+function lpHero(){const n=lnext(),dn=ldoneCount(),tot=LESSONS.length;
+  if(n<0)return `<div class="card lhero"><div class="lh-top"><div class="tic">${ic('trophy')}</div><div class="tx"><b>Lucid Path complete</b><div class="muted sm">All ${tot} lessons finished. Tap a stage below to revisit anything.</div></div></div><div class="pbar"><i style="width:100%"></i></div></div>`;
+  const l=LESSONS[n],st=STAGES[l.s],began=dn>0||S.learn.start[l.id];
+  return `<div class="card lhero"><div class="lh-top"><div class="tic">${ic('graduation-cap')}</div><div class="tx"><b>Lucid Path</b><div class="muted sm">${dn} of ${tot} lessons · Stage ${l.s+1}: ${st.n}</div></div></div>
+   <div class="pbar"><i style="width:${Math.max(3,dn/tot*100)}%"></i></div>
+   <button class="block ok" style="margin-top:14px" onclick="openLesson('${l.id}')">${ic('play')}${began?'Continue':'Start'}: ${l.t}</button></div>`;}
+function lpMap(){const open=lpOpen===-1?lpCurStage():lpOpen;
+  return STAGES.map((st,si)=>{const ls=stageLessons(si),dn=ls.filter(l=>ldone(l.id)).length,isOpen=open===si,first=LESSONS.indexOf(ls[0]),canSkip=lunlocked(first)&&dn<ls.length;
+    return `<div class="card lstage ${isOpen?'open':''}"><div class="lsh" onclick="lpToggle(${si})"><div class="tic">${ic(dn===ls.length?'check':st.i)}</div><div class="tx"><b>${si+1}. ${st.n}</b><div class="muted sm">${dn}/${ls.length} lessons · ${st.sub}</div></div>${ic(isOpen?'chevron-down':'chevron-right')}</div>
+     ${isOpen?`<div class="lsl">${ls.map(l=>lessonRow(l,LESSONS.indexOf(l))).join('')}${canSkip?`<button class="link" style="padding:0;min-height:44px" onclick="lpSkip(${si})">Already know this stage? Skip it</button>`:''}</div>`:''}</div>`;}).join('');}
+function lpSkip(si){openConfirm('Skip '+STAGES[si].n+'?','The lessons will be marked complete without earning XP. You can still open them any time.','Skip stage',false,()=>{stageLessons(si).forEach(l=>{if(!S.learn.done[l.id])S.learn.skip[l.id]=Date.now();});save();render();});}
+function openLesson(id){const gi=LESSONS.findIndex(l=>l.id===id),l=LESSONS[gi];
+  if(!lunlocked(gi)){toast('Finish "'+LESSONS[gi-1].t+'" first','lock');return;}
+  if(!S.learn.start[id]){S.learn.start[id]=today();save();}
+  ov={type:'lesson',id,pg:0,qa:{}};renderLesson(1);}
+const lpPages=l=>[...l.c.map(c=>({k:'c',c})),...(l.q?[{k:'q'}]:[]),...(PR[l.try]?[{k:'t'}]:[])];
+function renderLesson(dir){const l=lessonOf(ov.id),gi=LESSONS.indexOf(l),pgs=lpPages(l),pg=pgs[ov.pg],st=STAGES[l.s],last=ov.pg===pgs.length-1;
+  let body='';
+  if(pg.k==='c'){const c=pg.c;body=`<div class="lic">${ic(ov.pg===0?st.i:(c.l?'list-checks':'lightbulb'))}</div><h2>${c.h}</h2>${(c.p||[]).map(x=>`<p>${x}</p>`).join('')}${c.l?`<ul class="lul">${c.l.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${c.tip?`<div class="callout">${ic('lightbulb')}<span>${c.tip}</span></div>`:''}`;}
+  else if(pg.k==='q'){const q=l.q,ans=ov.qa[l.id];body=`<div class="lic">${ic('brain')}</div><div class="lab">Quick check</div><h2>${q.q}</h2><div class="opts">${q.o.map((o,i)=>`<button class="opt ${ans==null?'':(i===q.a?'right':(i===ans?'wrong':'dim'))}" ${ans==null?`onclick="lpAnswer(${i})"`:'disabled'}>${o}</button>`).join('')}</div>${ans!=null?`<div class="callout ${ans===q.a?'good':''}">${ic(ans===q.a?'check':'info')}<span>${ans===q.a?'Right. ':'Not quite. '}${q.w}</span></div>`:''}`;}
+  else{const ps=pracState(l.id),P=ps.P;body=`<div class="lic">${ic('target')}</div><div class="lab">Try it</div><h2>${P.t}</h2>
+    ${ps.auto?`<div class="pbar" style="margin:16px 0 6px"><i style="width:${Math.min(100,ps.cur/ps.tgt*100)}%"></i></div><div class="muted sm">${ps.done?'Done! +15 XP':ps.cur+' of '+ps.tgt+' done. The app counts this for you.'}</div>`:(ps.done?`<div class="callout good">${ic('check')}<span>Practice done. +15 XP</span></div>`:'')}
+    ${ps.done?'':`<div class="row" style="margin-top:16px">${P.b?`<button class="sec" onclick="lpAction()">${P.b[0]}</button>`:''}${P.m||!ps.auto?`<button class="ok" onclick="lpManual()">${ic('check')}I did it</button>`:''}</div>`}
+    <p class="muted sm" style="margin-top:16px">You can finish the lesson now and do this later. It is counted any time.</p>`;}
+  showOv(`<div class="full lrd"><div class="grab" style="margin:calc(8px + env(safe-area-inset-top,0px)) auto 0"></div><div class="topbar" style="padding-top:6px"><button class="sec icon" onclick="closeOv()" aria-label="Close">${ic('x')}</button><h1>${l.t}</h1></div>
+   <div class="lmeta muted sm">Stage ${l.s+1}: ${st.n} · Lesson ${gi+1} of ${LESSONS.length} · ${l.min} min</div>
+   <div class="dots lpd">${pgs.map((_,i)=>`<i class="${i<=ov.pg?'on':''}"></i>`).join('')}</div>
+   <div class="scroll"><div class="lpg ${dir<0?'back':''}">${body}</div></div>
+   <div class="savebar">${ov.pg>0?`<button class="sec" onclick="lpGo(-1)">${ic('chevron-left')}Back</button>`:''}<button class="ok" onclick="lpGo(1)">${last?ic('check')+(ldone(l.id)?'Close':'Finish lesson'):'Next'+ic('arrow-right')}</button></div></div>`);}
+function lpGo(d){const l=lessonOf(ov.id),n=lpPages(l).length;if(d>0&&ov.pg===n-1){lpFinish();return;}ov.pg=Math.max(0,Math.min(n-1,ov.pg+d));renderLesson(d);}
+function lpAnswer(i){ov.qa[ov.id]=i;renderLesson(0);}
+function lpAction(){const P=PR[lessonOf(ov.id).try];closeOv(true);P.b[1]();}
+function lpManual(){const id=ov.id;gain(()=>{S.learn.prac[id]=Date.now();},'Practice done','target');renderLesson(0);}
+function lpFinish(){const l=lessonOf(ov.id),was=ldone(l.id);
+  if(was){closeOv();return;}
+  const sBefore=stageDone(l.s),cBefore=ldoneCount()===LESSONS.length;
+  gain(()=>{S.learn.done[l.id]=Date.now();},'Lesson complete','graduation-cap',true);
+  closeOv(true);render();
+  const nxt=lnext(),a=stats();
+  if(!sBefore&&stageDone(l.s)){const sx=STAGES[l.s];celebrate('graduation-cap','Stage '+(l.s+1)+' complete',sx.n+(S.learn.skip[l.id]?'':'  +60 XP bonus'));}
+  if(!cBefore&&ldoneCount()===LESSONS.length)celebrate('trophy','Lucid Path complete','You finished every lesson. Keep practising and enjoy the nights.');
+  toast('Lesson complete  +20 XP','graduation-cap',nxt>=0?{label:'Next lesson',fn:()=>openLesson(LESSONS[nxt].id)}:undefined);}
+function learnToasts(fresh){fresh.forEach((l,i)=>setTimeout(()=>toast('Practice done: '+PR[l.try].t.replace(/\.$/,''),'target'),1200+i*600));}
+
 function stats(){return _st||(_st=computeStats());}
 function computeStats(){
   const r=real(),n=r.length,lucid=r.filter(e=>e.lucid).length;
   const checksTotal=Object.values(S.checks).reduce((a,b)=>a+b,0);
   let xp=S.entries.reduce((a,e)=>a+(e.noRecall?3:10+Math.min(15,Math.floor(words(e.text)/20))+(e.lucid?50:0)),0);
   const keys=new Set([...Object.keys(S.checks),...Object.keys(S.prep),...Object.keys(S.read),...Object.keys(S.act||{}),...S.entries.map(e=>e.date)]);
-  xp+=Object.keys(S.chalDone||{}).length*15;xp+=weeklyXp();
+  xp+=Object.keys(S.chalDone||{}).length*15;xp+=weeklyXp();xp+=learnXp();
   let intents=0;
   keys.forEach(d=>{xp+=Math.min(S.checks[d]||0,20);if(S.prep[d]&&S.prep[d].intent){xp+=5;intents++;}
     xp+=questXp(d);});
   const sk=streaks(),lvl=Math.floor(Math.sqrt(xp/25))+1,base=25*(lvl-1)**2,next=25*lvl**2;
   const t=today();let rec=0;for(let i=0;i<30;i++){const k=addDays(t,-i);if(r.some(e=>e.date===k))rec++;}
-  return{n,lucid,checksTotal,xp,sk,lvl,base,next,rec,intents};
+  return{n,lucid,checksTotal,xp,sk,lvl,base,next,rec,intents,lessons:LESSONS.filter(l=>S.learn.done[l.id]&&!S.learn.skip[l.id]).length,stages:STAGES.filter((x,i)=>stageLessons(i).every(l=>S.learn.done[l.id]&&!S.learn.skip[l.id])).length};
 }
 const LEVELS=['Sleepwalker','Dream Spotter','Dream Diver','Night Explorer','Lucid Initiate','Dream Weaver','Oneironaut','Lucid Adept','Dream Architect','Dream Sage'];
 const lvlName=l=>LEVELS[Math.min(l-1,LEVELS.length-1)];
@@ -600,7 +849,8 @@ const BADGES=[
  {n:'First Dream',i:'book-open',p:s=>[s.n,1]},{n:'10 Dreams',i:'library',p:s=>[s.n,10]},{n:'50 Dreams',i:'archive',p:s=>[s.n,50]},
  {n:'3-Day Streak',i:'flame',p:s=>[s.sk.best,3]},{n:'7-Day Streak',i:'zap',p:s=>[s.sk.best,7]},{n:'30-Day Streak',i:'crown',p:s=>[s.sk.best,30]},
  {n:'First Lucid',i:'moon',p:s=>[s.lucid,1]},{n:'5 Lucids',i:'sparkles',p:s=>[s.lucid,5]},{n:'25 Lucids',i:'orbit',p:s=>[s.lucid,25]},
- {n:'100 Checks',i:'eye',p:s=>[s.checksTotal,100]},{n:'500 Checks',i:'gem',p:s=>[s.checksTotal,500]},{n:'Intent Setter',i:'target',p:s=>[s.intents,7]}
+ {n:'100 Checks',i:'eye',p:s=>[s.checksTotal,100]},{n:'500 Checks',i:'gem',p:s=>[s.checksTotal,500]},{n:'Intent Setter',i:'target',p:s=>[s.intents,7]},
+ {n:'First Lesson',i:'graduation-cap',p:s=>[s.lessons,1]},{n:'Halfway There',i:'mountain',p:s=>[s.lessons,9]},{n:'Lucid Path',i:'trophy',p:s=>[s.lessons,18]}
 ];
 const got=(b,s)=>{const[a,t]=b.p(s);return a>=t;};
 
@@ -624,7 +874,7 @@ function checkBadges(){const s=stats();const fresh=BADGES.filter(b=>got(b,s)&&!S
   fresh.forEach(b=>{S.seen.push(b.n);celebrate(b.i,'Badge unlocked',b.n);});if(fresh.length)save();}
 let lastLvl=null;
 function checkLevel(){const s=stats();if(lastLvl!==null&&s.lvl>lastLvl)celebrate('rocket','Level '+s.lvl,'You are now a '+lvlName(s.lvl)+'.');lastLvl=s.lvl;}
-function gain(fn,msg,icon,quiet){const b=stats(),tk=today(),qb=new Set(questsFor(tk).filter(q=>questDone(q,tk))),wk0=weekStart(tk),wb=new Set(weeklyFor(wk0).filter(q=>wdone(q,wk0)));fn();save();const a=stats();
+function gain(fn,msg,icon,quiet){const b=stats(),tk=today(),qb=new Set(questsFor(tk).filter(q=>questDone(q,tk))),wk0=weekStart(tk),wb=new Set(weeklyFor(wk0).filter(q=>wdone(q,wk0)));fn();const lpf=learnScan();save();const a=stats();if(lpf.length)learnToasts(lpf);
   weeklyFor(wk0).forEach(q=>{if(wdone(q,wk0)&&!wb.has(q)){FRESH.add('w:'+q);setTimeout(()=>toast('Weekly quest done: '+WBANK[q].t,'calendar-days'),900);}});
   questsFor(tk).forEach(q=>{if(questDone(q,tk)&&!qb.has(q))FRESH.add('q:'+q);});if(a.xp>b.xp)floatXP('+'+(a.xp-b.xp)+' XP');
   const m=typeof msg==='function'?msg():msg;
@@ -650,7 +900,7 @@ function animateNumbers(root){if(matchMedia('(prefers-reduced-motion:reduce)').m
 const FRESH=new Set();
 let tap={x:195,y:600};document.addEventListener('pointerdown',e=>{tap={x:e.clientX,y:e.clientY};},true);
 function floatXP(txt){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const d=document.createElement('div');setTimeout(()=>d.remove(),1400);d.className='fx';d.textContent=txt;d.style.left=Math.max(10,Math.min(innerWidth-90,tap.x-24))+'px';d.style.top=Math.max(60,tap.y-40)+'px';document.body.appendChild(d);d.addEventListener('animationend',()=>d.remove());}
-function render(anim,dir){_st=null;header();updateNav();
+function render(anim,dir){_st=null;header();updateNav();setTimeout(()=>{const f=learnScan();if(f.length){save();learnToasts(f);render();}},60);
   const v=$('#view');v.innerHTML=({tonight,journal,train,progress,settings,community})[tab]();
   v.className=anim?('anim '+(dir||'')):'';FRESH.clear();
   if(anim){stagger(v);animateNumbers(v);}
@@ -698,6 +948,7 @@ function tonight(){
     ${s.sk.freezes?`<div class="freeze">${ic('snowflake')}${s.sk.freezes} streak freeze${s.sk.freezes>1?'s':''} ready</div>`:''}</div>
   <div class="card rc" style="padding:14px 16px"><div class="row" style="align-items:center"><div style="text-align:left"><b>Reality checks</b><div class="muted">${checks} of ${goal} today</div><div class="pbar" style="margin-top:6px"><i style="width:${Math.min(100,checks/goal*100)}%"></i></div></div>${cdMs()>0?cdBtn('ok','style="flex:none"'):`<button class="ok" style="flex:none" onclick="quickCheck();render()">${ic('eye')}Check now</button>`}</div></div>
   ${communityCard()}
+  ${lnext()>=0?`<div class="card tech" onclick="openLesson('${LESSONS[lnext()].id}')"><div class="tic">${ic('graduation-cap')}</div><div class="tx"><b>${S.learn.start[LESSONS[lnext()].id]?'Continue':'Next'} lesson: ${LESSONS[lnext()].t}</b><div class="muted sm">Lucid Path · ${LESSONS[lnext()].min} min</div></div>${ic('chevron-right')}</div>`:''}
   ${H2('list-checks',`Daily quests <span style="margin-left:auto;text-transform:none;letter-spacing:0">${qd}/3${qd===3?' · +20 bonus':''}</span>`)}
   <div class="card" style="padding:6px 16px">${qs.map(q=>{const d=q.pr[0]>=q.pr[1],multi=q.pr[1]>1;return `<div class="q ${d?'done':''}" onclick="${d?'':`QBANK.${q.id}.go()`}"><span class="box ${d?'on':''} ${FRESH.has('q:'+q.id)?'fresh':''}">${ic('check')}</span><span class="tx">${q.def.t}${multi&&!d?`<div class="qp"><i style="width:${Math.min(100,q.pr[0]/q.pr[1]*100)}%"></i></div>`:''}</span><span class="xp">${multi&&!d?q.pr[0]+'/'+q.pr[1]+' · ':''}+${q.def.xp} XP</span></div>`}).join('')}<button class="link" style="padding:0;min-height:44px;width:100%;justify-content:flex-start" onclick="openSheet('quests')">See all ${new Set(Object.values(POOLS).flat()).size+Object.keys(WBANK).length} quests ${ic('chevron-right')}</button></div>
   ${H2('calendar-days',`Weekly quests <span style="margin-left:auto;text-transform:none;letter-spacing:0">${wqd}/5 · ${wLeft} day${wLeft===1?'':'s'} left${wqd===5?' · +'+WBONUS+' bonus':''}</span>`)}
@@ -826,7 +1077,7 @@ function renderSheet(){const k=today(),p=S.prep[k]||{};let h='';
     <div class="lab" style="margin:22px 0 4px">Weekly quests</div><p class="muted" style="margin:0 0 6px">Five bigger goals each week, Monday to Sunday: things that take a few days or a bit of luck, like a 4-star dream or a lucid dream. Finish all five for +${WBONUS} XP.</p>
     ${[['Dream journal',WPOOLS.J],['Awareness',WPOOLS.A],['Habits',WPOOLS.H],['Stretch goals',WPOOLS.S]].map(([n,ids])=>`<div class="lab" style="margin:14px 0 4px">${n}</div>`+ids.filter(id=>!WBANK[id].av||WBANK[id].av()).map(id=>row(id,WBANK,wcounts,twk)).join('')).join('')}
     <button class="block" style="margin-top:14px" onclick="closeOv()">Got it</button>`;}
-  else if(ov.name==='xp'){const rows=[['pen-line','Log a dream','10 XP','plus up to 15 for detail'],['moon','Lucid dream','+50 XP','a big bonus'],['shield-check','"No recall" day','3 XP','keeps your streak alive'],['eye','Reality check','1 XP','up to 20 a day'],['target','Set an intention','5 XP','once a day'],['list-checks','Daily quest','10-25 XP','+20 more for all three'],['calendar-days','Weekly quest','20-120 XP','+100 more for all five']];
+  else if(ov.name==='xp'){const rows=[['pen-line','Log a dream','10 XP','plus up to 15 for detail'],['moon','Lucid dream','+50 XP','a big bonus'],['shield-check','"No recall" day','3 XP','keeps your streak alive'],['eye','Reality check','1 XP','up to 20 a day'],['target','Set an intention','5 XP','once a day'],['list-checks','Daily quest','10-25 XP','+20 more for all three'],['calendar-days','Weekly quest','20-120 XP','+100 more for all five'],['graduation-cap','Lesson','20 XP','+15 for practice, +60 per stage']];
     h=`<h3>${ic('sparkles')}How to earn XP</h3><p class="muted" style="margin:4px 0 8px">XP raises your level. Showing up daily adds up fast.</p>${rows.map((r,i)=>`<div class="xrow" style="--r:${i}"><span class="xic">${ic(r[0])}</span><span class="tx"><b>${r[1]}</b><div class="muted sm">${r[3]}</div></span><span class="xpill">${r[2]}</span></div>`).join('')}<button class="block" style="margin-top:14px" onclick="closeOv()">Got it</button>`;}
   else if(ov.name==='tech'){const t=TECH[ov.idx];
     h=`<div class="thead"><div class="tic">${ic(t.i)}</div><div><h3>${t.n}</h3><div class="muted sm">${t.sub}</div></div></div><p class="muted" style="margin:4px 0 0">${t.blurb}</p><ol class="steps">${t.steps.map((x,i)=>`<li style="--r:${i}"><span>${x}</span></li>`).join('')}</ol><button class="block" onclick="closeOv()">Got it</button>`;}
@@ -851,7 +1102,7 @@ const TECH=[
  {i:'brain',n:'MILD',sub:'Mnemonic Induction',tag:'Beginner',blurb:'Plant the intention to notice you are dreaming as you fall asleep.',steps:['Recall a recent dream as you fall asleep.','Pick a dream sign from it.','Repeat: "Next time I\'m dreaming, I\'ll realize I\'m dreaming."','Imagine re-entering the dream and becoming lucid.','Keep repeating until you fall asleep.']},
  {i:'alarm-clock',n:'WBTB',sub:'Wake Back To Bed',tag:'Best boost',blurb:'The most effective single boost: wake after 5-6 hours, then go back to sleep.',steps:['Sleep about 5 to 6 hours.','Wake up and stay awake for 10 to 20 minutes.','Write any dream you remember, or read about lucid dreaming.','Go back to sleep using MILD.']},
  {i:'shield-check',n:'Staying lucid',sub:'Keep the dream going',tag:'Once lucid',blurb:'Excitement can wake you. Stay calm and anchor yourself.',steps:['Rub your hands together.','Spin your dream body.','Calmly say "clarity now".','Touch objects to stay grounded.','Give yourself a simple goal: fly, meet someone, change the scene.']},
- {i:'wand-sparkles',n:'WILD',sub:'Wake-Initiated',tag:'Advanced',blurb:'Enter a dream directly from waking. Expect many tries.',steps:['After WBTB, lie still and relax your body.','Keep your mind alert and watch for buzzing, sounds or images.','Stay calm and let the dream form around you.','Once inside, use your stabilising tricks.']}
+ {i:'wand-sparkles',n:'WILD',sub:'Wake-Initiated',tag:'Advanced',blurb:'Fall asleep consciously and slip straight into a dream. Expect many tries.',steps:['Try it after WBTB or a morning nap, when you fall asleep quickly.','Get comfortable and relax. You do not need to stay still: shift or scratch whenever you like.','Pick an anchor: count slow breaths, repeat a short phrase, or follow the images that appear.','Rest your attention gently on the anchor while your body falls asleep.','When images, sounds or buzzing appear, observe them calmly and keep your anchor.','When a scene forms, step in, touch something and use your stabilising tricks.']}
 ];
 let rc=-1;
 function rcHtml(){const k=today(),c=S.checks[k]||0,g=S.settings.goal,n=CHECK_STEPS.length;
@@ -863,7 +1114,9 @@ function rcHtml(){const k=today(),c=S.checks[k]||0,g=S.settings.goal,n=CHECK_STE
   return `<div class="rchub"><button class="rcring ${cdMs()>0?'cooling':''}" onclick="rcNext()" ${cdMs()>0?'disabled':''} aria-label="Start a guided reality check"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" style="stroke-dashoffset:${(C*(1-f)).toFixed(1)}"/></svg><span class="core">${ic('eye')}</span></button>
     <div class="rcinfo"><div class="muted sm">Today's checks</div><div class="rcnum">${c}<span> / ${g}</span></div><div class="muted sm">${cdMs()>0?'Next check in <b data-cd>'+fmtCd(cdMs())+'</b>':c>=g?'Goal reached!':'Tap the eye for a guided check'}</div></div></div>
    <div class="row" style="margin-top:16px">${cdMs()>0?cdBtn('sec')+cdBtn('sec'):`<button class="sec" onclick="quickCheck();swapBox()">${ic('check')}Quick check +1</button><button class="sec" onclick="rcNext()">${ic('eye')}Guided +2</button>`}</div>`;}
-function train(){return `<div class="card rcc" id="rcBox">${rcHtml()}</div>
+function train(){return `${lpHero()}
+  ${H2('route','Course map')}${lpMap()}
+  <div class="card rcc" id="rcBox">${rcHtml()}</div>
   ${H2('library','Techniques')}${TECH.map((t,i)=>`<div class="card tech" onclick="openSheet('tech',${i})"><div class="tic">${ic(t.i)}</div><div class="tx"><b>${t.n}</b><span class="ttag">${t.tag}</span><div class="muted sm">${t.blurb}</div></div>${ic('chevron-right')}</div>`).join('')}`;}
 function rcNext(){const n=CHECK_STEPS.length;if(rc<0&&cdBlocked())return;if(rc<0)rc=0;else if(rc===n-1){const k=today();rc=-1;gain(()=>{S.checks[k]=(S.checks[k]||0)+2;S.lastCheckAt=Date.now();trackRaw('deep');trackPart();cdStart();},'Deep check complete','eye');vibe();
     if(S.checks[k]>=S.settings.goal&&S.checks[k]-2<S.settings.goal)setTimeout(()=>celebrate('target','Daily goal reached','You hit '+S.settings.goal+' reality checks today.'),600);}else rc++;
