@@ -24,6 +24,8 @@ create table if not exists public.stats (
   xp_week_base     int  not null default 0,
   lucid            int  not null default 0 check (lucid >= 0),
   lucid_week_base  int  not null default 0,
+  lucid_month_base int  not null default 0,
+  month_start      date,
   week_start       date not null,
   streak           int  not null default 0 check (streak >= 0),
   best_streak      int  not null default 0 check (best_streak >= 0),
@@ -33,6 +35,15 @@ create table if not exists public.stats (
   updated_at       timestamptz not null default now()
 );
 create index if not exists stats_week on public.stats (week_start);
+
+-- Upgrade for databases created before the monthly lucid board (safe to re-run).
+alter table public.stats add column if not exists lucid_month_base int not null default 0;
+alter table public.stats add column if not exists month_start date;
+update public.stats
+   set month_start = date_trunc('month', (now() at time zone 'utc'))::date,
+       lucid_month_base = lucid
+ where month_start is null;
+create index if not exists stats_month on public.stats (month_start);
 
 create table if not exists public.challenge_completions (
   user_id     uuid not null references public.profiles(id) on delete cascade,
@@ -109,6 +120,7 @@ declare
   prof public.profiles;
   st   public.stats;
   mon  date := public.week_monday((now() at time zone 'utc')::date);
+  mm   date := date_trunc('month', (now() at time zone 'utc'))::date;
   age  int;
   days int;
   x int; l int; s int; b int; d int; c int;
@@ -129,9 +141,9 @@ begin
 
   select * into st from public.stats where user_id = uid for update;
   if not found then
-    insert into public.stats (user_id, xp, xp_week_base, lucid, lucid_week_base, week_start,
-                              streak, best_streak, dreams, checks, challenges)
-    values (uid, x, x, l, l, mon, s, b, d, c, 0);
+    insert into public.stats (user_id, xp, xp_week_base, lucid, lucid_week_base, lucid_month_base,
+                              month_start, week_start, streak, best_streak, dreams, checks, challenges)
+    values (uid, x, x, l, l, l, mm, mon, s, b, d, c, 0);
     return jsonb_build_object('ok', true, 'created', true);
   end if;
 
@@ -149,6 +161,8 @@ begin
     lucid           = new_lucid,
     xp_week_base    = case when st.week_start < mon then st.xp    else st.xp_week_base    end,
     lucid_week_base = case when st.week_start < mon then st.lucid else st.lucid_week_base end,
+    lucid_month_base = case when st.month_start is null or st.month_start < mm then st.lucid else st.lucid_month_base end,
+    month_start     = mm,
     week_start      = mon,
     streak          = s,
     best_streak     = greatest(st.best_streak, b),
@@ -159,7 +173,7 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
--- Leaderboard: kinds are weekly_xp, weekly_lucid, streak.
+-- Leaderboard: kinds are weekly_xp, monthly_lucid, weekly_lucid (older apps), streak.
 -- Returns only username, score and position (never ids or emails).
 create or replace function public.leaderboard(p_kind text, p_limit int default 20)
 returns table (pos int, uname text, score int, me boolean)
@@ -167,22 +181,25 @@ language plpgsql security definer stable set search_path = '' as $$
 declare
   uid uuid := auth.uid();
   mon date := public.week_monday((now() at time zone 'utc')::date);
+  mm  date := date_trunc('month', (now() at time zone 'utc'))::date;
   lim int  := least(greatest(coalesce(p_limit, 20), 1), 50);
 begin
   if uid is null then raise exception 'not_signed_in'; end if;
-  if p_kind not in ('weekly_xp', 'weekly_lucid', 'streak') then raise exception 'bad_kind'; end if;
+  if p_kind not in ('weekly_xp', 'weekly_lucid', 'monthly_lucid', 'streak') then raise exception 'bad_kind'; end if;
   return query
   with v as (
     select pr.id as pid, pr.username as pname,
            case p_kind
              when 'weekly_xp'    then greatest(0, s.xp - s.xp_week_base)
              when 'weekly_lucid' then greatest(0, s.lucid - s.lucid_week_base)
+             when 'monthly_lucid' then greatest(0, s.lucid - s.lucid_month_base)
              else s.streak
            end as val
     from public.stats s
     join public.profiles pr on pr.id = s.user_id
     where (p_kind = 'streak' and s.updated_at > now() - interval '3 days')
-       or (p_kind <> 'streak' and s.week_start = mon)
+       or (p_kind = 'monthly_lucid' and s.month_start = mm)
+       or (p_kind in ('weekly_xp', 'weekly_lucid') and s.week_start = mon)
   ),
   r as (
     select (rank() over (order by v.val desc))::int as rk, v.pname, v.val, v.pid
